@@ -30,14 +30,12 @@ export function SessionLogger({ session }: { session: Session }) {
   const [liftRating, setLiftRating] = useState("");
   const [exercises, setExercises] = useState(session.exercises);
   const [setStatus, setSetStatus] = useState<Record<string, "hit" | "miss">>({});
-  const [setFlash, setSetFlash] = useState<Record<string, "hit" | "miss" | undefined>>({});
+  const [setFlash, setSetFlash] = useState<Record<string, number>>({});
+  const [setRatings, setSetRatings] = useState<Record<string, string>>({});
 
   function chooseSetStatus(setId: string, status: "hit" | "miss") {
     setSetStatus((items) => ({ ...items, [setId]: status }));
-    setSetFlash((items) => ({ ...items, [setId]: status }));
-    window.setTimeout(() => {
-      setSetFlash((items) => ({ ...items, [setId]: undefined }));
-    }, 700);
+    setSetFlash((items) => ({ ...items, [setId]: Date.now() }));
   }
 
   function preparePayload(event: React.FormEvent<HTMLFormElement>) {
@@ -83,72 +81,84 @@ export function SessionLogger({ session }: { session: Session }) {
             {exercise.sets.map((set) => (
               <div
                 key={set.id}
-                className="grid grid-cols-[2rem_1fr] gap-2 rounded-md bg-zinc-50 p-2 sm:grid-cols-[2rem_1fr_auto_auto_1fr_1fr_auto]"
+                className={`rounded-md p-3 transition-colors duration-300 ${
+                  setStatus[set.id] === "hit"
+                    ? (setRatings[set.id] ?? set.setRating?.toString()) === "2"
+                      ? "set-hit-warning"
+                      : "set-hit-selected"
+                    : setStatus[set.id] === "miss"
+                      ? "set-miss-selected"
+                      : "bg-zinc-50"
+                }`}
               >
-                <span className="pt-3 text-sm font-semibold text-zinc-500">{set.orderIndex + 1}</span>
-                <div className="text-xs text-zinc-500">
-                  Target
-                  <div className="text-sm font-semibold text-zinc-800">
-                    {set.targetReps ?? "-"} reps {set.targetWeight ? `@ ${set.targetWeight}` : ""}
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <div className="text-xs text-zinc-500">
+                    Set {set.orderIndex + 1}
+                    <div className="text-sm font-semibold text-zinc-800">
+                      {set.targetReps ?? "-"} reps {set.targetWeight ? `@ ${set.targetWeight}` : ""}
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    title="Remove set"
+                    onClick={() =>
+                      setExercises((items) =>
+                        items.map((item) =>
+                          item.id === exercise.id
+                            ? { ...item, sets: item.sets.filter((itemSet) => itemSet.id !== set.id) }
+                            : item,
+                        ),
+                      )
+                    }
+                    className="set-delete-button"
+                  >
+                    X
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => chooseSetStatus(set.id, "hit")}
-                  className={`secondary-button transition-colors duration-700 ${
-                    setFlash[set.id] === "hit"
-                      ? "hit-flash"
-                      : setStatus[set.id] === "hit"
-                        ? "hit-selected"
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <button
+                    key={`hit-${set.id}-${setFlash[set.id] ?? 0}`}
+                    type="button"
+                    onClick={() => chooseSetStatus(set.id, "hit")}
+                    className={`choice-button ${
+                      setStatus[set.id] === "hit"
+                        ? (setRatings[set.id] ?? set.setRating?.toString()) === "2"
+                          ? "hit-warning"
+                          : "hit-selected"
                         : ""
-                  }`}
-                >
-                  Hit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => chooseSetStatus(set.id, "miss")}
-                  className={`secondary-button transition-colors duration-700 ${
-                    setFlash[set.id] === "miss"
-                      ? "miss-flash"
-                      : setStatus[set.id] === "miss"
-                        ? "miss-selected"
-                        : ""
-                  }`}
-                >
-                  Miss
-                </button>
-                <input
-                  name={`quantity:${exercise.id}:${set.id}`}
-                  className="field"
-                  inputMode="numeric"
-                  placeholder="Qty"
-                  defaultValue={set.quantity ?? 1}
-                />
-                <select name={`rating:${exercise.id}:${set.id}`} className="field" defaultValue={set.setRating ?? ""}>
-                  <option value="">Set rating</option>
-                  <option value="1">1 - lighter</option>
-                  <option value="2">2 - hold</option>
-                  <option value="3">3 - heavier</option>
-                </select>
-                <button
-                  type="button"
-                  title="Remove set"
-                  onClick={() =>
-                    setExercises((items) =>
-                      items.map((item) =>
-                        item.id === exercise.id
-                          ? { ...item, sets: item.sets.filter((itemSet) => itemSet.id !== set.id) }
-                          : item,
-                      ),
-                    )
-                  }
-                  className="icon-button"
-                >
-                  X
-                </button>
+                    }`}
+                  >
+                    Hit
+                  </button>
+                  <button
+                    key={`miss-${set.id}-${setFlash[set.id] ?? 0}`}
+                    type="button"
+                    onClick={() => chooseSetStatus(set.id, "miss")}
+                    className={`choice-button ${setStatus[set.id] === "miss" ? "miss-selected" : ""}`}
+                  >
+                    Miss
+                  </button>
+                  <input
+                    name={`quantity:${exercise.id}:${set.id}`}
+                    className="field"
+                    inputMode="numeric"
+                    placeholder="Qty"
+                    defaultValue={set.quantity ?? 1}
+                  />
+                  <select
+                    name={`rating:${exercise.id}:${set.id}`}
+                    className="field"
+                    defaultValue={set.setRating ?? ""}
+                    onChange={(event) => setSetRatings((items) => ({ ...items, [set.id]: event.target.value }))}
+                  >
+                    <option value="">Set rating</option>
+                    <option value="1">1 - fail</option>
+                    <option value="2">2 - heavy, pushing</option>
+                    <option value="3">3 - good work/form</option>
+                  </select>
+                </div>
                 {setStatus[set.id] === "miss" ? (
-                  <div className="col-span-full grid gap-2 sm:grid-cols-3">
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
                     <input
                       name={`reps:${exercise.id}:${set.id}`}
                       className="field"

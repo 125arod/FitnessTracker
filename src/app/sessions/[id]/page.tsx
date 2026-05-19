@@ -84,11 +84,11 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
                     <p>
                       <span className="block text-xs text-zinc-500">Next time</span>
                       {set.setRating === 1
-                        ? "Go lighter"
+                        ? "Fail"
                         : set.setRating === 2
-                          ? "Hold"
+                          ? "Heavy, pushing"
                           : set.setRating === 3
-                            ? "Go heavier"
+                            ? "Good work/form"
                             : "Not rated"}
                     </p>
                   </div>

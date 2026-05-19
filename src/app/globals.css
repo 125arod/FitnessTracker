@@ -28,6 +28,7 @@ body {
 }
 
 .secondary-button,
+.primary-button,
 .icon-button {
   display: inline-flex;
   min-height: 2.75rem;
@@ -41,6 +42,18 @@ body {
   font-size: 0.875rem;
   font-weight: 600;
   color: #3f3f46;
+}
+
+.primary-button {
+  border-color: #18181b;
+  background: #18181b;
+  color: white;
+  box-shadow: 4px 4px 0 #f97316;
+}
+
+.primary-button:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 #14b8a6;
 }
 
 .icon-button {
@@ -57,6 +70,7 @@ body {
   border-color: #18181b;
   background: #18181b;
   color: white;
+  animation: hit-pulse 700ms ease-out;
 }
 
 .secondary-button.hit-selected {
@@ -69,10 +83,161 @@ body {
   border-color: #b91c1c;
   background: #b91c1c;
   color: white;
+  animation: miss-pulse 700ms ease-out;
 }
 
 .secondary-button.miss-selected {
   border-color: #b91c1c;
   background: #fef2f2;
   color: #991b1b;
+}
+
+.choice-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid #d4d4d8;
+  background: white;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #3f3f46;
+}
+
+.choice-button:hover {
+  background: #f4f4f5;
+}
+
+.choice-button.hit-selected {
+  border-color: #15803d !important;
+  background: #15803d !important;
+  color: white !important;
+}
+
+.choice-button.hit-warning {
+  border-color: #ca8a04 !important;
+  background: #facc15 !important;
+  color: #18181b !important;
+}
+
+.choice-button.miss-selected {
+  border-color: #b91c1c !important;
+  background: #b91c1c !important;
+  color: white !important;
+}
+
+.choice-button.hit-flash {
+  animation: hit-pulse 700ms ease-out;
+}
+
+.choice-button.miss-flash {
+  animation: miss-pulse 700ms ease-out;
+}
+
+.set-delete-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  border: 1px solid #d4d4d8;
+  background: white;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #3f3f46;
+}
+
+.set-delete-button:hover {
+  background: #f4f4f5;
+}
+
+.set-hit-selected {
+  border: 1px solid #15803d;
+  background: #f0fdf4;
+  box-shadow: inset 4px 0 0 #15803d;
+  animation: set-hit-pulse 700ms ease-out;
+}
+
+.set-hit-warning {
+  border: 1px solid #ca8a04;
+  background: #fefce8;
+  box-shadow: inset 4px 0 0 #ca8a04;
+  animation: set-hit-warning-pulse 700ms ease-out;
+}
+
+.set-miss-selected {
+  border: 1px solid #b91c1c;
+  background: #fef2f2;
+  box-shadow: inset 4px 0 0 #b91c1c;
+  animation: set-miss-pulse 700ms ease-out;
+}
+
+@media (min-width: 640px) {
+  .set-delete-button {
+    min-height: 2rem;
+    width: 2rem;
+  }
+}
+
+@keyframes hit-pulse {
+  0% {
+    background: #15803d;
+    border-color: #15803d;
+    color: white;
+  }
+  100% {
+    background: #15803d;
+    border-color: #15803d;
+    color: white;
+  }
+}
+
+@keyframes set-hit-pulse {
+  0% {
+    background: #15803d;
+    color: white;
+  }
+  100% {
+    background: #f0fdf4;
+    color: #18181b;
+  }
+}
+
+@keyframes set-hit-warning-pulse {
+  0% {
+    background: #facc15;
+    color: #18181b;
+  }
+  100% {
+    background: #fefce8;
+    color: #18181b;
+  }
+}
+
+@keyframes miss-pulse {
+  0% {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: white;
+  }
+  100% {
+    background: #fef2f2;
+    border-color: #b91c1c;
+    color: #991b1b;
+  }
+}
+
+@keyframes set-miss-pulse {
+  0% {
+    background: #b91c1c;
+    color: white;
+  }
+  100% {
+    background: #fef2f2;
+    color: #18181b;
+  }
 }

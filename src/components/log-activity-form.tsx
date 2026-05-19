@@ -162,7 +162,6 @@ function LiftingLog({
   const [liftRating, setLiftRating] = useState("");
   const [notes, setNotes] = useState("");
   const [saveAsTemplate, setSaveAsTemplate] = useState(false);
-  const [templatesOpen, setTemplatesOpen] = useState(true);
   const [exercises, setExercises] = useState<WorkoutExercise[]>([
     { name: "", sets: [emptySet(), emptySet(), emptySet()] },
   ]);
@@ -227,15 +226,10 @@ function LiftingLog({
         ))}
       </datalist>
       <section className="rounded-lg border border-zinc-200 bg-white p-4">
-        <button
-          type="button"
-          onClick={() => setTemplatesOpen((value) => !value)}
-          className="flex w-full items-center justify-between text-left"
-        >
-          <span className="text-lg font-semibold">Start from template</span>
-          <span className="text-sm font-semibold text-zinc-500">{templatesOpen ? "Hide" : "Show"}</span>
-        </button>
-        {templatesOpen ? (
+        <details open>
+          <summary className="min-h-12 cursor-pointer rounded-md px-1 py-2 text-lg font-semibold marker:text-zinc-500">
+            Start from template
+          </summary>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {templates.map((template) => (
               <form key={template.id} action={startTemplateSession} className="rounded-md bg-zinc-50 p-3">
@@ -249,7 +243,7 @@ function LiftingLog({
             ))}
             {templates.length === 0 ? <p className="text-sm text-zinc-500">No templates yet.</p> : null}
           </div>
-        ) : null}
+        </details>
       </section>
 
       <form action={createManualWorkout} onSubmit={preparePayload} className="space-y-4 rounded-lg border border-zinc-200 bg-white p-4">
@@ -296,40 +290,60 @@ function LiftingLog({
               </div>
               <div className="space-y-2">
                 {exercise.sets.map((set, setIndex) => (
-                  <div key={setIndex} className="grid grid-cols-[2rem_1fr_1fr_1fr_1fr_auto_auto] items-center gap-2">
-                    <span className="text-sm font-semibold text-zinc-500">{setIndex + 1}</span>
-                    <input
-                      value={set.actualReps}
-                      onChange={(event) => updateSet(exerciseIndex, setIndex, "actualReps", event.target.value)}
-                      className="field"
-                      inputMode="numeric"
-                      placeholder="Reps"
-                    />
-                    <input
-                      value={set.actualWeight}
-                      onChange={(event) => updateSet(exerciseIndex, setIndex, "actualWeight", event.target.value)}
-                      className="field"
-                      inputMode="decimal"
-                      placeholder="Weight"
-                    />
-                    <input
-                      value={set.quantity}
-                      onChange={(event) => updateSet(exerciseIndex, setIndex, "quantity", event.target.value)}
-                      className="field"
-                      inputMode="numeric"
-                      placeholder="Qty"
-                    />
-                    <select
-                      value={set.setRating}
-                      onChange={(event) => updateSet(exerciseIndex, setIndex, "setRating", event.target.value)}
-                      className="field"
-                    >
+                  <div key={setIndex} className="rounded-md bg-zinc-50 p-3">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-zinc-500">Set {setIndex + 1}</span>
+                      <button
+                        type="button"
+                        title="Remove set"
+                        onClick={() =>
+                          setExercises((items) =>
+                            items.map((item, i) =>
+                              i === exerciseIndex
+                                ? { ...item, sets: item.sets.filter((_, j) => j !== setIndex) }
+                                : item,
+                            ),
+                          )
+                        }
+                        className="icon-button"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                      <input
+                        value={set.actualReps}
+                        onChange={(event) => updateSet(exerciseIndex, setIndex, "actualReps", event.target.value)}
+                        className="field"
+                        inputMode="numeric"
+                        placeholder="Reps"
+                      />
+                      <input
+                        value={set.actualWeight}
+                        onChange={(event) => updateSet(exerciseIndex, setIndex, "actualWeight", event.target.value)}
+                        className="field"
+                        inputMode="decimal"
+                        placeholder="Weight"
+                      />
+                      <input
+                        value={set.quantity}
+                        onChange={(event) => updateSet(exerciseIndex, setIndex, "quantity", event.target.value)}
+                        className="field"
+                        inputMode="numeric"
+                        placeholder="Qty"
+                      />
+                      <select
+                        value={set.setRating}
+                        onChange={(event) => updateSet(exerciseIndex, setIndex, "setRating", event.target.value)}
+                        className="field"
+                      >
                       <option value="">Set rating</option>
-                      <option value="1">1 - lighter</option>
-                      <option value="2">2 - hold</option>
-                      <option value="3">3 - heavier</option>
+                      <option value="1">1 - fail</option>
+                      <option value="2">2 - heavy, pushing</option>
+                      <option value="3">3 - good work/form</option>
                     </select>
-                    <label className="flex items-center gap-2 text-sm font-medium text-zinc-700">
+                    </div>
+                    <label className="mt-2 flex items-center gap-2 text-sm font-medium text-zinc-700">
                       <input
                         type="checkbox"
                         checked={set.failureReached}
@@ -337,26 +351,10 @@ function LiftingLog({
                       />
                       Fail
                     </label>
-                    <button
-                      type="button"
-                      title="Remove set"
-                      onClick={() =>
-                        setExercises((items) =>
-                          items.map((item, i) =>
-                            i === exerciseIndex
-                              ? { ...item, sets: item.sets.filter((_, j) => j !== setIndex) }
-                              : item,
-                          ),
-                        )
-                      }
-                      className="icon-button"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
                     <input
                       value={set.notes}
                       onChange={(event) => updateSet(exerciseIndex, setIndex, "notes", event.target.value)}
-                      className="field col-span-full"
+                      className="field mt-2"
                       placeholder="Set notes"
                     />
                   </div>

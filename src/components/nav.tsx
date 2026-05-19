@@ -11,13 +11,13 @@ const links = [
 
 export function Nav() {
   return (
-    <nav className="sticky bottom-0 z-20 border-t border-zinc-200 bg-white/95 backdrop-blur md:top-0 md:bottom-auto">
+    <nav className="sticky bottom-0 z-20 border-t border-zinc-200 bg-white/95 backdrop-blur md:top-0 md:bottom-auto md:border-t-0 md:border-b">
       <div className="mx-auto flex max-w-5xl items-center justify-around gap-1 px-2 py-2 md:justify-start md:px-4">
         {links.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
-            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 md:flex-none"
+            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm font-bold text-zinc-600 hover:bg-[#fff7ed] hover:text-zinc-950 md:flex-none"
           >
             <Icon aria-hidden="true" className="h-4 w-4" />
             <span className="hidden sm:inline">{label}</span>

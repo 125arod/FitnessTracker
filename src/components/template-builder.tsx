@@ -123,45 +123,49 @@ export function TemplateBuilder({
             </div>
             <div className="space-y-2">
               {exercise.sets.map((set, setIndex) => (
-                <div key={setIndex} className="grid grid-cols-[2rem_1fr_1fr_1fr_auto] items-center gap-2">
-                  <span className="text-sm font-semibold text-zinc-500">{setIndex + 1}</span>
-                  <input
-                    value={set.targetReps}
-                    onChange={(event) => updateSet(exerciseIndex, setIndex, "targetReps", event.target.value)}
-                    className="field"
-                    inputMode="numeric"
-                    placeholder="Reps"
-                  />
-                  <input
-                    value={set.targetWeight}
-                    onChange={(event) => updateSet(exerciseIndex, setIndex, "targetWeight", event.target.value)}
-                    className="field"
-                    inputMode="decimal"
-                    placeholder="Weight"
-                  />
-                  <input
-                    value={set.quantity}
-                    onChange={(event) => updateSet(exerciseIndex, setIndex, "quantity", event.target.value)}
-                    className="field"
-                    inputMode="numeric"
-                    placeholder="Qty"
-                  />
-                  <button
-                    type="button"
-                    title="Remove set"
-                    onClick={() =>
-                      setExercises((items) =>
-                        items.map((item, i) =>
-                          i === exerciseIndex
-                            ? { ...item, sets: item.sets.filter((_, j) => j !== setIndex) }
-                            : item,
-                        ),
-                      )
-                    }
-                    className="icon-button"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                <div key={setIndex} className="rounded-md bg-zinc-50 p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-zinc-500">Set {setIndex + 1}</span>
+                    <button
+                      type="button"
+                      title="Remove set"
+                      onClick={() =>
+                        setExercises((items) =>
+                          items.map((item, i) =>
+                            i === exerciseIndex
+                              ? { ...item, sets: item.sets.filter((_, j) => j !== setIndex) }
+                              : item,
+                          ),
+                        )
+                      }
+                      className="icon-button"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <input
+                      value={set.targetReps}
+                      onChange={(event) => updateSet(exerciseIndex, setIndex, "targetReps", event.target.value)}
+                      className="field"
+                      inputMode="numeric"
+                      placeholder="Reps"
+                    />
+                    <input
+                      value={set.targetWeight}
+                      onChange={(event) => updateSet(exerciseIndex, setIndex, "targetWeight", event.target.value)}
+                      className="field"
+                      inputMode="decimal"
+                      placeholder="Weight"
+                    />
+                    <input
+                      value={set.quantity}
+                      onChange={(event) => updateSet(exerciseIndex, setIndex, "quantity", event.target.value)}
+                      className="field"
+                      inputMode="numeric"
+                      placeholder="Qty"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
