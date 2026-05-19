@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ActivityType {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  category    String
+  defaultUnit String?
+  orderIndex  Int              @default(0)
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  activities  Activity[]
+}
+
+model Activity {
+  id              String        @id @default(cuid())
+  activityTypeId  String
+  name            String        @default("")
+  occurredAt      DateTime      @default(now())
+  durationMinutes Int?
+  distance        Float?
+  quantity        Float?
+  calories        Int?
+  intensity       String?
+  totalWeight     Float?
+  liftRating      Int?
+  sportOpponent   String?
+  sportLocation   String?
+  sportResult     String?
+  sportScoreFor   Int?
+  sportScoreAgainst Int?
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  activityType    ActivityType  @relation(fields: [activityTypeId], references: [id])
+  workoutSession  WorkoutSession?
+}
+
+model WorkoutTemplate {
+  id        String             @id @default(cuid())
+  name      String
+  notes     String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  exercises TemplateExercise[]
+  sessions  WorkoutSession[]
+}
+
+model TemplateExercise {
+  id         String            @id @default(cuid())
+  templateId String
+  name       String
+  orderIndex Int
+  template   WorkoutTemplate   @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  sets       TemplateSet[]
+}
+
+model TemplateSet {
+  id         String           @id @default(cuid())
+  exerciseId String
+  orderIndex Int
+  targetReps Int?
+  targetWeight Float?
+  quantity   Int              @default(1)
+  exercise   TemplateExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+}
+
+model WorkoutSession {
+  id           String            @id @default(cuid())
+  templateId   String?
+  activityId   String?           @unique
+  name         String
+  startedAt    DateTime          @default(now())
+  completedAt  DateTime?
+  notes        String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  template     WorkoutTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  activity     Activity?         @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  exercises    WorkoutExercise[]
+}
+
+model WorkoutExercise {
+  id         String         @id @default(cuid())
+  sessionId  String
+  name       String
+  orderIndex Int
+  session    WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sets       WorkoutSet[]
+}
+
+model WorkoutSet {
+  id             String          @id @default(cuid())
+  exerciseId     String
+  orderIndex     Int
+  targetReps     Int?
+  targetWeight   Float?
+  actualReps     Int?
+  actualWeight   Float?
+  quantity       Int             @default(1)
+  failureReached Boolean         @default(false)
+  expectedRepsHit Boolean?
+  setRating      Int?
+  notes          String?
+  exercise       WorkoutExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+}
