@@ -4,7 +4,9 @@ import {
   ensureDefaultActivityTypes,
   moveActivityType,
   toggleActivityType,
+  updateActivityType,
 } from "@/lib/actions";
+import { fieldsForCategory, resolveActivityFields } from "@/lib/activity-fields";
 import { activityCategories } from "@/lib/categories";
 import { prisma } from "@/lib/prisma";
 import { SubmitButton } from "@/components/submit-button";
@@ -79,6 +81,66 @@ export default async function ActivityTypesPage() {
                 </form>
               </div>
             </div>
+
+            <details className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
+              <summary className="cursor-pointer text-sm font-bold text-[var(--accent-secondary)]">Edit type</summary>
+              <form action={updateActivityType} className="mt-3 space-y-4">
+                <input type="hidden" name="id" value={type.id} />
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
+                    Name
+                    <input name="name" className="field" defaultValue={type.name} required />
+                  </label>
+                  <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
+                    Category
+                    <select name="category" className="field" defaultValue={type.category}>
+                      {activityCategories.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
+                    Default unit
+                    <input name="defaultUnit" className="field" defaultValue={type.defaultUnit ?? ""} placeholder="miles, minutes" />
+                  </label>
+                </div>
+
+                {type.category === "SPORT" || type.category === "ENDURANCE" || type.category === "CUSTOM" ? (
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-bold text-[var(--primary-text)]">Fields shown on Log Activity</legend>
+                    <p className="text-xs text-[var(--muted-text)]">Activity name and date/time stay visible for every activity.</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {fieldsForCategory(type.category).map((field) => {
+                        const selectedFields = resolveActivityFields(type.category, type.logFields);
+                        return (
+                          <label
+                            key={`${type.id}-${field.key}`}
+                            className="flex min-h-11 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--secondary-text)]"
+                          >
+                            <input
+                              type="checkbox"
+                              name="logFields"
+                              value={field.key}
+                              defaultChecked={selectedFields.includes(field.key)}
+                              className="h-4 w-4 accent-[var(--accent)]"
+                            />
+                            {field.label}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                ) : (
+                  <p className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-3 text-sm text-[var(--secondary-text)]">
+                    Lifting field setup uses the workout planner and will be handled separately.
+                  </p>
+                )}
+
+                <SubmitButton>Save changes</SubmitButton>
+              </form>
+            </details>
           </article>
         ))}
       </div>

@@ -12,6 +12,7 @@ model ActivityType {
   name        String           @unique
   category    String
   defaultUnit String?
+  logFields   String           @default("[]")
   orderIndex  Int              @default(0)
   isActive    Boolean          @default(true)
   createdAt   DateTime         @default(now())

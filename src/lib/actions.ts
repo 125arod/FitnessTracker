@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import {
   activityHistorySchema,
   activityTypeSchema,
+  activityTypeUpdateSchema,
   calculateTotalWeight,
   manualWorkoutSchema,
   parseJsonField,
@@ -19,13 +20,14 @@ import {
   type WorkoutSessionInput,
 } from "@/lib/validation";
 import type { ActivityCategory as ActivityCategoryType } from "@/lib/categories";
+import { defaultActivityFields, fieldsForCategory } from "@/lib/activity-fields";
 
 const defaultTypes = [
-  { name: "Strength training", category: "LIFTING" as ActivityCategoryType, defaultUnit: "sets", orderIndex: 0 },
-  { name: "Run", category: "ENDURANCE" as ActivityCategoryType, defaultUnit: "miles", orderIndex: 1 },
-  { name: "Walk", category: "ENDURANCE" as ActivityCategoryType, defaultUnit: "miles", orderIndex: 2 },
-  { name: "Cycling", category: "ENDURANCE" as ActivityCategoryType, defaultUnit: "miles", orderIndex: 3 },
-  { name: "Basketball", category: "SPORT" as ActivityCategoryType, defaultUnit: "minutes", orderIndex: 4 },
+  { name: "Strength training", category: "LIFTING" as ActivityCategoryType, defaultUnit: "sets", orderIndex: 0, logFields: "[]" },
+  { name: "Run", category: "ENDURANCE" as ActivityCategoryType, defaultUnit: "miles", orderIndex: 1, logFields: JSON.stringify(defaultActivityFields("ENDURANCE")) },
+  { name: "Walk", category: "ENDURANCE" as ActivityCategoryType, defaultUnit: "miles", orderIndex: 2, logFields: JSON.stringify(defaultActivityFields("ENDURANCE")) },
+  { name: "Cycling", category: "ENDURANCE" as ActivityCategoryType, defaultUnit: "miles", orderIndex: 3, logFields: JSON.stringify(defaultActivityFields("ENDURANCE")) },
+  { name: "Basketball", category: "SPORT" as ActivityCategoryType, defaultUnit: "minutes", orderIndex: 4, logFields: JSON.stringify(defaultActivityFields("SPORT")) },
 ];
 
 export async function ensureDefaultActivityTypes() {
@@ -42,6 +44,24 @@ export async function ensureDefaultActivityTypes() {
       );
     }
   }
+
+  const fieldDefaultsMigrationId = "activity-type-field-defaults-v1";
+  const fieldDefaultsMigration = await prisma.appSetting.findUnique({ where: { id: fieldDefaultsMigrationId } });
+
+  if (!fieldDefaultsMigration) {
+    const types = await prisma.activityType.findMany();
+    await prisma.$transaction([
+      ...types
+        .filter((type) => type.category !== "LIFTING" && type.logFields === "[]")
+        .map((type) =>
+          prisma.activityType.update({
+            where: { id: type.id },
+            data: { logFields: JSON.stringify(defaultActivityFields(type.category)) },
+          }),
+        ),
+      prisma.appSetting.create({ data: { id: fieldDefaultsMigrationId } }),
+    ]);
+  }
 }
 
 export async function createActivityType(formData: FormData) {
@@ -53,12 +73,41 @@ export async function createActivityType(formData: FormData) {
       name: parsed.name,
       category: parsed.category,
       defaultUnit: parsed.defaultUnit || null,
+      logFields: JSON.stringify(defaultActivityFields(parsed.category)),
       orderIndex: (maxOrder._max.orderIndex ?? -1) + 1,
     },
   });
 
   revalidatePath("/activity-types");
   revalidatePath("/log");
+}
+
+export async function updateActivityType(formData: FormData) {
+  const parsed = activityTypeUpdateSchema.parse({
+    id: formData.get("id"),
+    name: formData.get("name"),
+    category: formData.get("category"),
+    defaultUnit: formData.get("defaultUnit"),
+    logFields: formData.getAll("logFields"),
+  });
+
+  await prisma.activityType.update({
+    where: { id: parsed.id },
+    data: {
+      name: parsed.name,
+      category: parsed.category,
+      defaultUnit: parsed.defaultUnit || null,
+      logFields:
+        parsed.category === "LIFTING"
+          ? "[]"
+          : JSON.stringify(parsed.logFields.filter((field) => fieldsForCategory(parsed.category).some((config) => config.key === field))),
+    },
+  });
+
+  revalidatePath("/activity-types");
+  revalidatePath("/log");
+  revalidatePath("/");
+  revalidatePath("/history");
 }
 
 export async function moveActivityType(formData: FormData) {
@@ -385,6 +434,28 @@ export async function createManualWorkout(formData: FormData) {
 export async function createTemplate(formData: FormData) {
   const parsed = parseJsonField(formData, "template", templateSchema);
 
+  await createTemplateFromInput(parsed);
+
+  revalidatePath("/templates");
+}
+
+export async function saveTemplateAsNew(formData: FormData) {
+  const parsed = parseJsonField(formData, "template", templateSchema);
+
+  await createTemplateFromInput(parsed);
+
+  revalidatePath("/templates");
+  redirect("/templates");
+}
+
+async function createTemplateFromInput(parsed: {
+  name: string;
+  notes?: string;
+  exercises: {
+    name: string;
+    sets: { targetReps: number | null; targetWeight: number | null; quantity?: number | null }[];
+  }[];
+}) {
   await prisma.workoutTemplate.create({
     data: {
       name: parsed.name,
@@ -405,8 +476,6 @@ export async function createTemplate(formData: FormData) {
       },
     },
   });
-
-  revalidatePath("/templates");
 }
 
 export async function updateTemplate(formData: FormData) {

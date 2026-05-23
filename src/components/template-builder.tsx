@@ -2,7 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { createTemplate, updateTemplate } from "@/lib/actions";
+import { createTemplate, saveTemplateAsNew, updateTemplate } from "@/lib/actions";
 import { ExerciseNameCombobox } from "@/components/exercise-name-combobox";
 
 type PlannedSet = {
@@ -35,6 +35,8 @@ export function TemplateBuilder({
   const [name, setName] = useState(initialName);
   const [notes, setNotes] = useState(initialNotes);
   const [expandedExerciseIndex, setExpandedExerciseIndex] = useState<number | null>(null);
+  const [isSaveAsOpen, setIsSaveAsOpen] = useState(false);
+  const [saveAsName, setSaveAsName] = useState(initialName ? `${initialName} copy` : "");
   const [exercises, setExercises] = useState<Exercise[]>(
     initialExercises?.length
       ? initialExercises.map((exercise) => ({
@@ -57,6 +59,10 @@ export function TemplateBuilder({
           quantity: set.quantity ? Number(set.quantity) : 1,
         })),
       })),
+  };
+  const saveAsPayload = {
+    ...payload,
+    name: saveAsName.trim(),
   };
 
   function updateExercise(index: number, value: string) {
@@ -132,10 +138,7 @@ export function TemplateBuilder({
   }
 
   return (
-    <form action={templateId ? updateTemplate : createTemplate} className="space-y-4">
-      {templateId ? <input type="hidden" name="id" value={templateId} /> : null}
-      <input type="hidden" name="template" value={JSON.stringify(payload)} />
-
+    <div className="space-y-4">
       <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <div className="mb-3">
           <p className="text-sm font-bold uppercase tracking-wide text-[var(--accent-secondary)]">Template plan</p>
@@ -281,10 +284,56 @@ export function TemplateBuilder({
         <button type="button" onClick={addExercise} className="secondary-button">
           <Plus className="h-4 w-4" /> Add exercise
         </button>
-        <button type="submit" className="primary-button">
-          {templateId ? "Update template" : "Create template"}
-        </button>
+        <form action={templateId ? updateTemplate : createTemplate}>
+          {templateId ? <input type="hidden" name="id" value={templateId} /> : null}
+          <input type="hidden" name="template" value={JSON.stringify(payload)} />
+          <button type="submit" className="primary-button">
+            {templateId ? "Update template" : "Create template"}
+          </button>
+        </form>
+        {templateId ? (
+          <button type="button" className="secondary-button" onClick={() => setIsSaveAsOpen(true)}>
+            Save template as new
+          </button>
+        ) : null}
       </div>
-    </form>
+
+      {isSaveAsOpen ? (
+        <div className="fixed inset-0 z-50 grid place-items-end bg-black/60 p-3 sm:place-items-center">
+          <div className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--primary-text)]">Save template as new</h2>
+                <p className="mt-1 text-sm text-[var(--secondary-text)]">Create a separate template from your current edits.</p>
+              </div>
+              <button type="button" className="secondary-button" onClick={() => setIsSaveAsOpen(false)}>
+                Cancel
+              </button>
+            </div>
+            <form action={saveTemplateAsNew} className="mt-4 space-y-4">
+              <input type="hidden" name="template" value={JSON.stringify(saveAsPayload)} />
+              <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
+                New template name
+                <input
+                  value={saveAsName}
+                  onChange={(event) => setSaveAsName(event.target.value)}
+                  className="field"
+                  placeholder="Upper body A copy"
+                  required
+                />
+              </label>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" className="secondary-button" onClick={() => setIsSaveAsOpen(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="primary-button">
+                  Save new template
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
