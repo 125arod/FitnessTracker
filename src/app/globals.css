@@ -1,30 +1,96 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #18181b;
+  --background: #040706;
+  --foreground: #e6f1ec;
+  --surface: #0b1210;
+  --surface-elevated: #121a17;
+  --emerald: #1f7a63;
+  --emerald-active: #145a4a;
+  --success: #2e7d32;
+  --warning: #b96a3a;
+  --sand: #d4c2a1;
+  --text-secondary: #9fb3aa;
+  --text-muted: #5f6f68;
+  --border: #1c2622;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-tap-highlight-color: rgb(31 122 99 / 0.25);
+}
+
+::selection {
+  background: var(--emerald);
+  color: var(--foreground);
+}
+
+.bg-white {
+  background-color: var(--surface) !important;
+}
+
+.bg-zinc-50 {
+  background-color: var(--surface-elevated) !important;
+}
+
+.bg-zinc-100 {
+  background-color: #16201c !important;
+}
+
+.bg-zinc-950 {
+  background-color: var(--surface) !important;
+}
+
+.border-zinc-200,
+.border-zinc-300 {
+  border-color: var(--border) !important;
+}
+
+.divide-zinc-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border) !important;
+}
+
+.text-zinc-950,
+.text-zinc-800,
+.text-black {
+  color: var(--foreground) !important;
+}
+
+.text-zinc-700,
+.text-zinc-600 {
+  color: var(--text-secondary) !important;
+}
+
+.text-zinc-500,
+.text-zinc-400 {
+  color: var(--text-muted) !important;
+}
+
+.text-red-700 {
+  color: var(--warning) !important;
 }
 
 .field {
   min-height: 2.75rem;
   width: 100%;
   border-radius: 0.375rem;
-  border: 1px solid #d4d4d8;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   outline: none;
+  color: var(--foreground);
 }
 
 .field:focus {
-  border-color: #18181b;
-  box-shadow: 0 0 0 3px rgb(24 24 27 / 0.08);
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px rgb(31 122 99 / 0.18);
+}
+
+.field::placeholder {
+  color: var(--text-muted);
 }
 
 .secondary-button,
@@ -36,24 +102,36 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 0.375rem;
-  border: 1px solid #d4d4d8;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #3f3f46;
+  color: var(--foreground);
+  position: relative;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+a,
+button,
+summary,
+input,
+select,
+textarea {
+  touch-action: manipulation;
 }
 
 .primary-button {
-  border-color: #18181b;
-  background: #18181b;
+  border-color: var(--emerald);
+  background: var(--emerald);
   color: white;
-  box-shadow: 4px 4px 0 #f97316;
+  box-shadow: none;
 }
 
 .primary-button:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 3px 3px 0 #14b8a6;
+  background: var(--emerald-active);
 }
 
 .icon-button {
@@ -63,33 +141,7 @@ body {
 
 .secondary-button:hover,
 .icon-button:hover {
-  background: #f4f4f5;
-}
-
-.secondary-button.hit-flash {
-  border-color: #18181b;
-  background: #18181b;
-  color: white;
-  animation: hit-pulse 700ms ease-out;
-}
-
-.secondary-button.hit-selected {
-  border-color: #3f3f46;
-  background: #f4f4f5;
-  color: #18181b;
-}
-
-.secondary-button.miss-flash {
-  border-color: #b91c1c;
-  background: #b91c1c;
-  color: white;
-  animation: miss-pulse 700ms ease-out;
-}
-
-.secondary-button.miss-selected {
-  border-color: #b91c1c;
-  background: #fef2f2;
-  color: #991b1b;
+  background: #16201c;
 }
 
 .choice-button {
@@ -99,42 +151,34 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 0.375rem;
-  border: 1px solid #d4d4d8;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #3f3f46;
+  color: var(--foreground);
 }
 
 .choice-button:hover {
-  background: #f4f4f5;
+  background: #16201c;
 }
 
 .choice-button.hit-selected {
-  border-color: #15803d !important;
-  background: #15803d !important;
+  border-color: var(--success) !important;
+  background: color-mix(in srgb, var(--success) 72%, #040706) !important;
   color: white !important;
 }
 
 .choice-button.hit-warning {
-  border-color: #ca8a04 !important;
-  background: #facc15 !important;
-  color: #18181b !important;
-}
-
-.choice-button.miss-selected {
-  border-color: #b91c1c !important;
-  background: #b91c1c !important;
+  border-color: var(--warning) !important;
+  background: color-mix(in srgb, var(--warning) 70%, #040706) !important;
   color: white !important;
 }
 
-.choice-button.hit-flash {
-  animation: hit-pulse 700ms ease-out;
-}
-
-.choice-button.miss-flash {
-  animation: miss-pulse 700ms ease-out;
+.choice-button.miss-selected {
+  border-color: var(--warning) !important;
+  background: color-mix(in srgb, var(--warning) 56%, #040706) !important;
+  color: white !important;
 }
 
 .set-delete-button {
@@ -144,36 +188,58 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 0.375rem;
-  border: 1px solid #d4d4d8;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
   font-size: 0.75rem;
   font-weight: 800;
-  color: #3f3f46;
+  color: var(--foreground);
 }
 
 .set-delete-button:hover {
-  background: #f4f4f5;
+  background: #16201c;
 }
 
 .set-hit-selected {
-  border: 1px solid #15803d;
-  background: #f0fdf4;
-  box-shadow: inset 4px 0 0 #15803d;
+  border: 1px solid var(--success);
+  background: color-mix(in srgb, var(--success) 28%, var(--surface-elevated));
+  box-shadow: inset 4px 0 0 var(--success);
   animation: set-hit-pulse 700ms ease-out;
 }
 
 .set-hit-warning {
-  border: 1px solid #ca8a04;
-  background: #fefce8;
-  box-shadow: inset 4px 0 0 #ca8a04;
+  border: 1px solid var(--warning);
+  background: color-mix(in srgb, var(--warning) 30%, var(--surface-elevated));
+  box-shadow: inset 4px 0 0 var(--warning);
   animation: set-hit-warning-pulse 700ms ease-out;
 }
 
 .set-miss-selected {
-  border: 1px solid #b91c1c;
-  background: #fef2f2;
-  box-shadow: inset 4px 0 0 #b91c1c;
+  border: 1px solid var(--warning);
+  background: color-mix(in srgb, var(--warning) 22%, var(--surface-elevated));
+  box-shadow: inset 4px 0 0 var(--warning);
   animation: set-miss-pulse 700ms ease-out;
+}
+
+.set-hit-selected,
+.set-hit-warning,
+.set-miss-selected {
+  color: var(--foreground);
+}
+
+.set-hit-selected .set-meta,
+.set-hit-warning .set-meta,
+.set-miss-selected .set-meta {
+  color: #d4c2a1 !important;
+}
+
+.set-hit-selected .set-target,
+.set-hit-warning .set-target,
+.set-miss-selected .set-target {
+  color: #e6f1ec !important;
+}
+
+.dashboard-flash {
+  animation: dashboard-flash 1100ms ease-out;
 }
 
 @media (min-width: 640px) {
@@ -183,61 +249,50 @@ body {
   }
 }
 
-@keyframes hit-pulse {
-  0% {
-    background: #15803d;
-    border-color: #15803d;
-    color: white;
-  }
-  100% {
-    background: #15803d;
-    border-color: #15803d;
-    color: white;
-  }
-}
-
 @keyframes set-hit-pulse {
   0% {
-    background: #15803d;
+    background: color-mix(in srgb, var(--success) 70%, #040706);
     color: white;
   }
   100% {
-    background: #f0fdf4;
-    color: #18181b;
+    background: color-mix(in srgb, var(--success) 28%, var(--surface-elevated));
+    color: var(--foreground);
   }
 }
 
 @keyframes set-hit-warning-pulse {
   0% {
-    background: #facc15;
-    color: #18181b;
-  }
-  100% {
-    background: #fefce8;
-    color: #18181b;
-  }
-}
-
-@keyframes miss-pulse {
-  0% {
-    background: #b91c1c;
-    border-color: #b91c1c;
+    background: color-mix(in srgb, var(--warning) 76%, #040706);
     color: white;
   }
   100% {
-    background: #fef2f2;
-    border-color: #b91c1c;
-    color: #991b1b;
+    background: color-mix(in srgb, var(--warning) 30%, var(--surface-elevated));
+    color: var(--foreground);
   }
 }
 
 @keyframes set-miss-pulse {
   0% {
-    background: #b91c1c;
+    background: color-mix(in srgb, var(--warning) 62%, #040706);
     color: white;
   }
   100% {
-    background: #fef2f2;
-    color: #18181b;
+    background: color-mix(in srgb, var(--warning) 22%, var(--surface-elevated));
+    color: var(--foreground);
+  }
+}
+
+@keyframes dashboard-flash {
+  0% {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 0 rgb(31 122 99 / 0.55);
+  }
+  55% {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 5px rgb(31 122 99 / 0.18);
+  }
+  100% {
+    border-color: var(--border);
+    box-shadow: 0 0 0 0 rgb(31 122 99 / 0);
   }
 }

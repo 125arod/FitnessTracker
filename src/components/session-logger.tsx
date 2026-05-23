@@ -1,216 +1,754 @@
 "use client";
 
-import { completeWorkoutSession } from "@/lib/actions";
-import { SubmitButton } from "@/components/submit-button";
-import { useRef, useState } from "react";
+import { completeWorkoutSession, saveWorkoutSession, startWorkoutSession } from "@/lib/actions";
+import { DateTimePicker } from "@/components/date-time-picker";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+type SetStatus = "passed" | "failed";
+
+type SessionSet = {
+  id: string;
+  orderIndex: number;
+  targetReps: number | null;
+  targetWeight: number | null;
+  actualReps: number | null;
+  actualWeight: number | null;
+  quantity: number;
+  failureReached: boolean;
+  expectedRepsHit: boolean | null;
+  setRating: number | null;
+  notes: string | null;
+};
+
+type SessionExercise = {
+  id: string;
+  name: string;
+  targetMuscleGroup: string | null;
+  plannedReps?: number | null;
+  intensity: number | null;
+  completedAt: Date | null;
+  notes: string | null;
+  sets: SessionSet[];
+};
 
 type Session = {
   id: string;
+  name: string;
+  status: string;
+  startedAt: Date;
   notes: string | null;
-  exercises: {
-    id: string;
-    name: string;
-    sets: {
-      id: string;
-      orderIndex: number;
-      targetReps: number | null;
-      targetWeight: number | null;
-      actualReps: number | null;
-      actualWeight: number | null;
-      quantity: number;
-      failureReached: boolean;
-      setRating: number | null;
-      notes: string | null;
-    }[];
-  }[];
+  exercises: SessionExercise[];
 };
 
-export function SessionLogger({ session }: { session: Session }) {
+export function SessionLogger({
+  session,
+  initialEditing = false,
+  planningOnly = false,
+}: {
+  session: Session;
+  initialEditing?: boolean;
+  planningOnly?: boolean;
+}) {
+  const formRef = useRef<HTMLFormElement>(null);
   const payloadRef = useRef<HTMLInputElement>(null);
-  const [liftRating, setLiftRating] = useState("");
-  const [exercises, setExercises] = useState(session.exercises);
-  const [setStatus, setSetStatus] = useState<Record<string, "hit" | "miss">>({});
+  const [mode, setMode] = useState<"action" | "editor">(initialEditing || planningOnly ? "editor" : "action");
+  const [sessionName, setSessionName] = useState(session.name);
+  const [startedAt, setStartedAt] = useState(() => toLocalDateTime(session.startedAt));
+  const [durationMinutes, setDurationMinutes] = useState("");
+  const [calories, setCalories] = useState("");
+  const [sessionNotes, setSessionNotes] = useState(session.notes ?? "");
+  const [exercises, setExercises] = useState<SessionExercise[]>(
+    session.exercises.map((exercise) => ({ ...exercise, plannedReps: exercise.sets[0]?.targetReps ?? null })),
+  );
+  const [selectedExerciseId, setSelectedExerciseId] = useState("");
+  const [setStatus, setSetStatus] = useState<Record<string, SetStatus>>(() => initialSetStatus(session));
   const [setFlash, setSetFlash] = useState<Record<string, number>>({});
-  const [setRatings, setSetRatings] = useState<Record<string, string>>({});
+  const [autosaveState, setAutosaveState] = useState<"saved" | "saving" | "dirty">("saved");
+  const [changeVersion, setChangeVersion] = useState(0);
 
-  function chooseSetStatus(setId: string, status: "hit" | "miss") {
-    setSetStatus((items) => ({ ...items, [setId]: status }));
-    setSetFlash((items) => ({ ...items, [setId]: Date.now() }));
+  const allExercisesComplete = exercises.length > 0 && exercises.every((exercise) => exercise.completedAt);
+
+  function markDirty() {
+    setAutosaveState("dirty");
+    setChangeVersion((version) => version + 1);
   }
 
-  function preparePayload(event: React.FormEvent<HTMLFormElement>) {
-    const data = new FormData(event.currentTarget);
-    const payload = {
+  function updateExercise(exerciseId: string, updater: (exercise: SessionExercise) => SessionExercise) {
+    setExercises((items) => items.map((exercise) => (exercise.id === exerciseId ? updater(exercise) : exercise)));
+    markDirty();
+  }
+
+  function updateSet(exerciseId: string, setId: string, updater: (set: SessionSet) => SessionSet) {
+    updateExercise(exerciseId, (exercise) => ({
+      ...exercise,
+      completedAt: null,
+      sets: exercise.sets.map((set) => (set.id === setId ? updater(set) : set)),
+    }));
+  }
+
+  function chooseSetStatus(exerciseId: string, setId: string, status: SetStatus) {
+    setSetStatus((items) => ({ ...items, [setId]: status }));
+    setSetFlash((items) => ({ ...items, [setId]: Date.now() }));
+    updateSet(exerciseId, setId, (set) => ({
+      ...set,
+      actualReps: status === "passed" ? set.targetReps : set.actualReps,
+      actualWeight: status === "passed" ? set.targetWeight : set.actualWeight,
+      failureReached: status === "failed",
+      expectedRepsHit: status === "passed",
+    }));
+  }
+
+  const buildPayload = useCallback(() => {
+    return {
       sessionId: session.id,
-      notes: String(data.get("notes") ?? ""),
-      durationMinutes: String(data.get("durationMinutes") ?? ""),
-      calories: String(data.get("calories") ?? ""),
-      liftRating: liftRating ? Number(liftRating) : null,
+      name: sessionName,
+      startedAt,
+      notes: sessionNotes,
+      durationMinutes,
+      calories,
+      liftRating: null,
       exercises: exercises.map((exercise) => ({
         id: exercise.id,
+        name: exercise.name,
+        targetMuscleGroup: exercise.targetMuscleGroup ?? "",
+        intensity: exercise.intensity,
+        completedAt: exercise.completedAt ? new Date(exercise.completedAt).toISOString() : null,
+        notes: exercise.notes ?? "",
         sets: exercise.sets.map((set) => ({
           id: set.id,
-          actualReps:
-            setStatus[set.id] === "hit"
-              ? set.targetReps
-              : numberOrNull(data.get(`reps:${exercise.id}:${set.id}`)),
-          actualWeight:
-            setStatus[set.id] === "hit"
-              ? set.targetWeight
-              : numberOrNull(data.get(`weight:${exercise.id}:${set.id}`)),
-          quantity: numberOrNull(data.get(`quantity:${exercise.id}:${set.id}`)) ?? 1,
-          setRating: numberOrNull(data.get(`rating:${exercise.id}:${set.id}`)),
-          failureReached: setStatus[set.id] === "miss",
-          notes: String(data.get(`notes:${exercise.id}:${set.id}`) ?? ""),
+          targetReps: set.targetReps,
+          targetWeight: set.targetWeight,
+          orderIndex: set.orderIndex,
+          actualReps: setStatus[set.id] === "passed" ? set.targetReps : set.actualReps,
+          actualWeight: setStatus[set.id] === "passed" ? set.targetWeight : set.actualWeight,
+          quantity: set.quantity ?? 1,
+          setRating: null,
+          failureReached: setStatus[set.id] === "failed",
+          notes: set.notes ?? "",
         })),
       })),
     };
+  }, [calories, durationMinutes, exercises, session.id, sessionName, sessionNotes, setStatus, startedAt]);
+
+  function preparePayload() {
+    const payload = buildPayload();
 
     if (payloadRef.current) {
       payloadRef.current.value = JSON.stringify(payload);
     }
+
+    localStorage.setItem(draftKey(session.id), JSON.stringify(payload));
   }
 
+  function completeExercise(exerciseId: string) {
+    updateExercise(exerciseId, (exercise) => ({ ...exercise, completedAt: new Date() }));
+    setSelectedExerciseId("");
+  }
+
+  function clearExerciseEntry(exerciseId: string) {
+    const exercise = exercises.find((item) => item.id === exerciseId);
+    if (!exercise) {
+      return;
+    }
+
+    setSetStatus((items) => {
+      const next = { ...items };
+      for (const set of exercise.sets) {
+        delete next[set.id];
+      }
+      return next;
+    });
+    updateExercise(exerciseId, (item) => ({
+      ...item,
+      intensity: null,
+      completedAt: null,
+      sets: item.sets.map((set) => ({
+        ...set,
+        actualReps: null,
+        actualWeight: null,
+        failureReached: false,
+        expectedRepsHit: null,
+        notes: "",
+      })),
+    }));
+  }
+
+  function resizeExerciseSets(exerciseId: string, value: string) {
+    const count = value.trim() === "" ? 0 : Math.max(1, Math.min(20, Number(value) || 1));
+    updateExercise(exerciseId, (exercise) => {
+      if (exercise.sets.length === count) {
+        return exercise;
+      }
+
+      const plannedReps = exercise.plannedReps ?? null;
+      const nextSets =
+        exercise.sets.length > count
+          ? exercise.sets.slice(0, count)
+          : [
+              ...exercise.sets,
+              ...Array.from({ length: count - exercise.sets.length }, (_, offset) =>
+                newDraftSet(exercise.sets.length + offset, plannedReps),
+              ),
+            ];
+
+      return {
+        ...exercise,
+        completedAt: null,
+        sets: nextSets.map((set, index) => ({ ...set, orderIndex: index })),
+      };
+    });
+  }
+
+  function ensureExerciseHasSet(exerciseId: string) {
+    updateExercise(exerciseId, (exercise) =>
+      exercise.sets.length === 0 ? { ...exercise, sets: [newDraftSet(0, exercise.plannedReps ?? null)] } : exercise,
+    );
+  }
+
+  function updatePlannedReps(exerciseId: string, value: string) {
+    const targetReps = numberFromString(value);
+    updateExercise(exerciseId, (exercise) => ({
+      ...exercise,
+      plannedReps: targetReps,
+      completedAt: null,
+      sets: exercise.sets.map((set) => ({ ...set, targetReps })),
+    }));
+  }
+
+  function removeSet(exerciseId: string, setId: string) {
+    setSetStatus((items) => {
+      const next = { ...items };
+      delete next[setId];
+      return next;
+    });
+    updateExercise(exerciseId, (exercise) => ({
+      ...exercise,
+      completedAt: null,
+      sets: exercise.sets.filter((set) => set.id !== setId).map((set, index) => ({ ...set, orderIndex: index })),
+    }));
+  }
+
+  function addSet(exerciseId: string) {
+    updateExercise(exerciseId, (exercise) => ({
+      ...exercise,
+      completedAt: null,
+      sets: [...exercise.sets, newDraftSet(exercise.sets.length, exercise.plannedReps ?? null)],
+    }));
+  }
+
+  function addExercise() {
+    const exercise = newDraftExercise(exercises.length);
+    setExercises((items) => [...items, exercise]);
+    setSelectedExerciseId(exercise.id);
+    markDirty();
+  }
+
+  function removeExercise(exerciseId: string) {
+    setExercises((items) => items.filter((exercise) => exercise.id !== exerciseId));
+    setSelectedExerciseId((current) => (current === exerciseId ? "" : current));
+    markDirty();
+  }
+
+  useEffect(() => {
+    const draft = localStorage.getItem(draftKey(session.id));
+    if (!draft) {
+      return;
+    }
+
+    async function restoreDraft() {
+      try {
+        setAutosaveState("saving");
+        await fetch(`/api/workout-sessions/${session.id}/autosave`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: draft,
+        });
+        localStorage.removeItem(draftKey(session.id));
+        setAutosaveState("saved");
+        window.location.reload();
+      } catch {
+        setAutosaveState("dirty");
+      }
+    }
+
+    void restoreDraft();
+  }, [session.id]);
+
+  useEffect(() => {
+    if (changeVersion === 0) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      const payload = buildPayload();
+      localStorage.setItem(draftKey(session.id), JSON.stringify(payload));
+
+      try {
+        setAutosaveState("saving");
+        const response = await fetch(`/api/workout-sessions/${session.id}/autosave`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Autosave failed");
+        }
+
+        localStorage.removeItem(draftKey(session.id));
+        setAutosaveState("saved");
+      } catch {
+        if (!controller.signal.aborted) {
+          setAutosaveState("dirty");
+        }
+      }
+    }, 800);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [buildPayload, changeVersion, session.id]);
+
   return (
-    <form action={completeWorkoutSession} onSubmit={preparePayload} className="space-y-4">
+    <form ref={formRef} action={saveWorkoutSession} onSubmit={preparePayload} className="space-y-4">
       <input ref={payloadRef} type="hidden" name="session" />
-      {exercises.map((exercise) => (
-        <section key={exercise.id} className="rounded-lg border border-zinc-200 bg-white p-4">
-          <h2 className="text-lg font-semibold text-zinc-950">{exercise.name}</h2>
-          <div className="mt-3 space-y-2">
-            {exercise.sets.map((set) => (
-              <div
-                key={set.id}
-                className={`rounded-md p-3 transition-colors duration-300 ${
-                  setStatus[set.id] === "hit"
-                    ? (setRatings[set.id] ?? set.setRating?.toString()) === "2"
-                      ? "set-hit-warning"
-                      : "set-hit-selected"
-                    : setStatus[set.id] === "miss"
-                      ? "set-miss-selected"
-                      : "bg-zinc-50"
-                }`}
-              >
-                <div className="mb-2 flex items-start justify-between gap-2">
-                  <div className="text-xs text-zinc-500">
-                    Set {set.orderIndex + 1}
-                    <div className="text-sm font-semibold text-zinc-800">
-                      {set.targetReps ?? "-"} reps {set.targetWeight ? `@ ${set.targetWeight}` : ""}
+      <section className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wide text-[#D4C2A1]">
+              {planningOnly ? "Pending workout plan" : "Workout in progress"}
+            </p>
+            {planningOnly ? (
+              <label className="mt-1 grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                Workout name
+                <input
+                  value={sessionName}
+                  onChange={(event) => {
+                    setSessionName(event.target.value);
+                    markDirty();
+                  }}
+                  className="field"
+                  placeholder="Workout name"
+                />
+              </label>
+            ) : (
+              <h2 className="mt-1 text-xl font-bold text-[#E6F1EC]">{sessionName}</h2>
+            )}
+            <p className="mt-1 text-sm text-[#9FB3AA]">
+              {autosaveState === "saving" ? "Saving..." : autosaveState === "dirty" ? "Unsaved changes" : "Saved"}
+            </p>
+          </div>
+          {planningOnly ? null : (
+            <button type="button" className="secondary-button" onClick={() => setMode(mode === "action" ? "editor" : "action")}>
+              {mode === "action" ? "Edit planned lifts" : "Back to action mode"}
+            </button>
+          )}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <DateTimePicker
+            value={startedAt}
+            onChange={(value) => {
+              setStartedAt(value);
+              markDirty();
+            }}
+            label="Workout Date & Time"
+            required
+          />
+          <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            Duration
+            <input
+              value={durationMinutes}
+              onChange={(event) => {
+                setDurationMinutes(event.target.value);
+                markDirty();
+              }}
+              className="field"
+              inputMode="decimal"
+              placeholder="12 or 12:30"
+            />
+          </label>
+          <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            Calories optional
+            <input
+              value={calories}
+              onChange={(event) => {
+                setCalories(event.target.value);
+                markDirty();
+              }}
+              className="field"
+              inputMode="numeric"
+              placeholder="Optional"
+            />
+          </label>
+          <input
+            value={sessionNotes}
+            onChange={(event) => {
+              setSessionNotes(event.target.value);
+              markDirty();
+            }}
+            className="field sm:col-span-3"
+            placeholder="Session notes"
+          />
+        </div>
+      </section>
+
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {exercises.map((exercise, exerciseIndex) => {
+        const isSelected = selectedExerciseId === exercise.id;
+
+        return (
+          <section
+            key={exercise.id}
+            className={`rounded-xl border bg-[#0B1210] p-4 ${
+              exercise.completedAt ? "border-[#1F7A63]" : isSelected ? "border-[#D4C2A1]" : "border-[#1C2622]"
+            } ${isSelected ? "md:col-span-2 xl:col-span-3" : ""}`}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedExerciseId(isSelected ? "" : exercise.id)}
+              className="min-h-12 w-full text-left"
+            >
+              <span className="flex items-start justify-between gap-3">
+                <span>
+                  <span className="block text-lg font-bold text-[#E6F1EC]">{exercise.name || `Exercise ${exerciseIndex + 1}`}</span>
+                  <span className="mt-1 block text-sm text-[#9FB3AA]">
+                    {exercise.sets.length} sets
+                    {exercise.targetMuscleGroup ? ` - ${exercise.targetMuscleGroup}` : ""}
+                  </span>
+                </span>
+                <span className="rounded-md border border-[#1C2622] bg-[#121A17] px-2 py-1 text-xs font-bold text-[#D4C2A1]">
+                  {exercise.completedAt ? "Complete" : isSelected ? "Open" : "Select"}
+                </span>
+              </span>
+            </button>
+            {planningOnly ? (
+              <div className="mt-3 flex justify-end">
+                <button type="button" className="set-delete-button" title="Remove exercise" onClick={() => removeExercise(exercise.id)}>
+                  X
+                </button>
+              </div>
+            ) : null}
+
+            {isSelected ? (
+              <div className="mt-3 space-y-3">
+                {mode === "editor" ? (
+                  <div className="space-y-3">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <label className="grid gap-1 text-sm font-medium text-zinc-700">
+                        Exercise name
+                        <input
+                          value={exercise.name}
+                          onChange={(event) => updateExercise(exercise.id, (item) => ({ ...item, name: event.target.value, completedAt: null }))}
+                          className="field"
+                          placeholder="Exercise name"
+                        />
+                      </label>
+                      <label className="grid gap-1 text-sm font-medium text-zinc-700">
+                        Target muscle group
+                        <input
+                          value={exercise.targetMuscleGroup ?? ""}
+                          onChange={(event) =>
+                            updateExercise(exercise.id, (item) => ({ ...item, targetMuscleGroup: event.target.value, completedAt: null }))
+                          }
+                          className="field"
+                          placeholder="Chest, legs, back"
+                        />
+                      </label>
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                        Planned sets
+                        <input
+                          value={exercise.sets.length || ""}
+                          onChange={(event) => resizeExerciseSets(exercise.id, event.target.value)}
+                          onBlur={() => ensureExerciseHasSet(exercise.id)}
+                          className="field"
+                          inputMode="numeric"
+                        />
+                      </label>
+                      <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                        Planned reps
+                        <input
+                          value={exercise.plannedReps ?? ""}
+                          onChange={(event) => updatePlannedReps(exercise.id, event.target.value)}
+                          className="field"
+                          inputMode="numeric"
+                          placeholder="Expected reps"
+                        />
+                      </label>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    title="Remove set"
-                    onClick={() =>
-                      setExercises((items) =>
-                        items.map((item) =>
-                          item.id === exercise.id
-                            ? { ...item, sets: item.sets.filter((itemSet) => itemSet.id !== set.id) }
-                            : item,
-                        ),
-                      )
-                    }
-                    className="set-delete-button"
-                  >
-                    X
-                  </button>
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                  <button
-                    key={`hit-${set.id}-${setFlash[set.id] ?? 0}`}
-                    type="button"
-                    onClick={() => chooseSetStatus(set.id, "hit")}
-                    className={`choice-button ${
-                      setStatus[set.id] === "hit"
-                        ? (setRatings[set.id] ?? set.setRating?.toString()) === "2"
-                          ? "hit-warning"
-                          : "hit-selected"
-                        : ""
-                    }`}
-                  >
-                    Hit
-                  </button>
-                  <button
-                    key={`miss-${set.id}-${setFlash[set.id] ?? 0}`}
-                    type="button"
-                    onClick={() => chooseSetStatus(set.id, "miss")}
-                    className={`choice-button ${setStatus[set.id] === "miss" ? "miss-selected" : ""}`}
-                  >
-                    Miss
-                  </button>
+                ) : null}
+
+                <label className="grid gap-1 text-sm font-medium text-[#9FB3AA] sm:max-w-56">
+                  Exercise intensity
                   <input
-                    name={`quantity:${exercise.id}:${set.id}`}
+                    value={exercise.intensity ?? ""}
+                    onChange={(event) =>
+                      updateExercise(exercise.id, (item) => ({ ...item, intensity: numberFromString(event.target.value), completedAt: null }))
+                    }
                     className="field"
                     inputMode="numeric"
-                    placeholder="Qty"
-                    defaultValue={set.quantity ?? 1}
+                    placeholder="1-10"
                   />
-                  <select
-                    name={`rating:${exercise.id}:${set.id}`}
-                    className="field"
-                    defaultValue={set.setRating ?? ""}
-                    onChange={(event) => setSetRatings((items) => ({ ...items, [set.id]: event.target.value }))}
-                  >
-                    <option value="">Set rating</option>
-                    <option value="1">1 - fail</option>
-                    <option value="2">2 - heavy, pushing</option>
-                    <option value="3">3 - good work/form</option>
-                  </select>
+                </label>
+
+                {exercise.notes ? <p className="text-sm text-[#9FB3AA]">{exercise.notes}</p> : null}
+
+                <div className="space-y-2">
+                  {exercise.sets.map((set) => (
+                    <div
+                      key={set.id}
+                      className={`rounded-md p-3 transition-colors duration-300 ${
+                        setStatus[set.id] === "passed"
+                          ? "set-hit-selected"
+                          : setStatus[set.id] === "failed"
+                            ? "set-miss-selected"
+                            : "border border-[#1C2622] bg-[#121A17]"
+                      }`}
+                    >
+                      <div className="mb-2 flex items-start justify-between gap-2">
+                        <div className="set-meta text-xs text-[#9FB3AA]">
+                          Set {set.orderIndex + 1}
+                          <div className="set-target text-sm font-semibold text-[#E6F1EC]">
+                            {set.targetReps ?? "-"} reps {set.targetWeight ? `@ ${set.targetWeight}` : ""}
+                          </div>
+                        </div>
+                        <span className="rounded-md bg-black/15 px-2 py-1 text-xs font-bold text-[#D4C2A1]">
+                          {setStatus[set.id] === "passed" ? "PASSED" : setStatus[set.id] === "failed" ? "FAILED" : "READY"}
+                        </span>
+                      </div>
+
+                      {mode === "editor" ? (
+                        <div className="space-y-2">
+                          <div className="grid gap-2 sm:grid-cols-[110px_1fr]">
+                            <div className="rounded-md border border-[#1C2622] bg-[#0B1210] px-3 py-2">
+                              <p className="text-[11px] font-bold uppercase text-[#5F6F68]">Expected</p>
+                              <p className="text-sm font-bold text-[#E6F1EC]">{set.targetReps ?? "Not set"} reps</p>
+                            </div>
+                          <input
+                            value={set.targetWeight ?? ""}
+                            onChange={(event) =>
+                              updateSet(exercise.id, set.id, (item) => ({ ...item, targetWeight: numberFromString(event.target.value) }))
+                            }
+                            className="field"
+                            inputMode="decimal"
+                            placeholder="Target weight"
+                          />
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <button type="button" className="secondary-button" onClick={() => removeSet(exercise.id, set.id)}>
+                              Remove row
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <button
+                              key={`passed-${set.id}-${setFlash[set.id] ?? 0}`}
+                              type="button"
+                              onClick={() => chooseSetStatus(exercise.id, set.id, "passed")}
+                              className={`choice-button ${setStatus[set.id] === "passed" ? "hit-selected" : ""}`}
+                            >
+                              Passed
+                            </button>
+                            <button
+                              key={`failed-${set.id}-${setFlash[set.id] ?? 0}`}
+                              type="button"
+                              onClick={() => chooseSetStatus(exercise.id, set.id, "failed")}
+                              className={`choice-button ${setStatus[set.id] === "failed" ? "miss-selected" : ""}`}
+                            >
+                              Failed
+                            </button>
+                          </div>
+                          {setStatus[set.id] === "passed" ? (
+                            <div className="mt-2 grid gap-2 rounded-md border border-[#1C2622] bg-[#0B1210] p-3 sm:grid-cols-2">
+                              <ResultPreview label="Actual reps" value={set.targetReps?.toString() ?? "Not set"} />
+                              <ResultPreview label="Actual weight" value={set.targetWeight !== null ? `${set.targetWeight}` : "Not set"} />
+                            </div>
+                          ) : null}
+                          {setStatus[set.id] === "failed" ? (
+                            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                              <input
+                                value={set.actualReps ?? ""}
+                                onChange={(event) =>
+                                  updateSet(exercise.id, set.id, (item) => ({ ...item, actualReps: numberFromString(event.target.value) }))
+                                }
+                                className="field"
+                                inputMode="numeric"
+                                placeholder="Actual reps"
+                              />
+                              <input
+                                value={set.actualWeight ?? ""}
+                                onChange={(event) =>
+                                  updateSet(exercise.id, set.id, (item) => ({ ...item, actualWeight: numberFromString(event.target.value) }))
+                                }
+                                className="field"
+                                inputMode="decimal"
+                                placeholder="Actual weight"
+                              />
+                              <input
+                                value={set.notes ?? ""}
+                                onChange={(event) => updateSet(exercise.id, set.id, (item) => ({ ...item, notes: event.target.value }))}
+                                className="field"
+                                placeholder="Set notes"
+                              />
+                            </div>
+                          ) : null}
+                        </>
+                      )}
+                    </div>
+                  ))}
                 </div>
-                {setStatus[set.id] === "miss" ? (
-                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                    <input
-                      name={`reps:${exercise.id}:${set.id}`}
-                      className="field"
-                      inputMode="numeric"
-                      placeholder="Actual reps"
-                      defaultValue={set.actualReps ?? ""}
-                    />
-                    <input
-                      name={`weight:${exercise.id}:${set.id}`}
-                      className="field"
-                      inputMode="decimal"
-                      placeholder="Actual weight"
-                      defaultValue={set.actualWeight ?? ""}
-                    />
-                    <input
-                      name={`notes:${exercise.id}:${set.id}`}
-                      className="field"
-                      placeholder="Miss notes"
-                      defaultValue={set.notes ?? ""}
-                    />
-                  </div>
-                ) : null}
+
+                <div className="flex flex-wrap gap-2">
+                  {mode === "editor" ? (
+                    <button type="button" className="secondary-button" onClick={() => addSet(exercise.id)}>
+                      Add set
+                    </button>
+                  ) : (
+                    <button type="button" className="primary-button" onClick={() => completeExercise(exercise.id)}>
+                      Complete Exercise
+                    </button>
+                  )}
+                  <button type="submit" className="secondary-button">
+                    Save Exercise
+                  </button>
+                  {planningOnly ? null : (
+                    <button type="button" className="secondary-button" onClick={() => clearExerciseEntry(exercise.id)}>
+                      Clear Entry
+                    </button>
+                  )}
+                </div>
               </div>
-            ))}
-          </div>
-        </section>
-      ))}
-      <div className="rounded-lg border border-zinc-200 bg-white p-4">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <input name="durationMinutes" className="field" inputMode="numeric" placeholder="Minutes" />
-          <input name="calories" className="field" inputMode="numeric" placeholder="Calories optional" />
-          <select value={liftRating} onChange={(event) => setLiftRating(event.target.value)} className="field">
-            <option value="">Lift rating</option>
-            <option value="1">1 star</option>
-            <option value="2">2 stars</option>
-            <option value="3">3 stars</option>
-          </select>
-          <input name="notes" className="field" placeholder="Session notes" defaultValue={session.notes ?? ""} />
-        </div>
-        <div className="mt-4">
-          <SubmitButton>Complete workout</SubmitButton>
+            ) : null}
+          </section>
+        );
+      })}
+      </div>
+
+      <div className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+        <div className="flex flex-wrap gap-2">
+          {mode === "editor" ? (
+            planningOnly ? (
+              <>
+                <input type="hidden" name="id" value={session.id} />
+                <button type="button" className="secondary-button" onClick={addExercise}>
+                  Add exercise
+                </button>
+                <button type="submit" className="secondary-button">
+                  Save plan
+                </button>
+                <button type="submit" formAction={startWorkoutSession} className="primary-button">
+                  Start workout
+                </button>
+              </>
+            ) : (
+              <button type="button" className="primary-button" onClick={() => setMode("action")}>
+                Back to action mode
+              </button>
+            )
+          ) : (
+            <>
+              <button type="submit" className="secondary-button">
+                Save workout
+              </button>
+              <button
+                type="submit"
+                formAction={completeWorkoutSession}
+                className="primary-button disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!allExercisesComplete}
+                title={allExercisesComplete ? "Complete workout" : "Complete each exercise first"}
+              >
+                Complete workout
+              </button>
+            </>
+          )}
         </div>
       </div>
     </form>
   );
 }
 
-function numberOrNull(value: FormDataEntryValue | null) {
-  if (typeof value !== "string" || value.trim() === "") {
+function ResultPreview({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-[11px] font-bold uppercase text-[#5F6F68]">{label}</p>
+      <p className="text-sm font-bold text-[#E6F1EC]">{value}</p>
+    </div>
+  );
+}
+
+function toLocalDateTime(value: Date) {
+  const date = new Date(value);
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+}
+
+function initialSetStatus(session: Session) {
+  const statuses: Record<string, SetStatus> = {};
+
+  for (const exercise of session.exercises) {
+    for (const set of exercise.sets) {
+      if (set.failureReached) {
+        statuses[set.id] = "failed";
+      } else if (set.expectedRepsHit === true) {
+        statuses[set.id] = "passed";
+      } else if (set.actualReps !== null && set.targetReps !== null && set.actualReps >= set.targetReps) {
+        statuses[set.id] = "passed";
+      } else if (set.actualReps !== null || set.actualWeight !== null) {
+        statuses[set.id] = "passed";
+      }
+    }
+  }
+
+  return statuses;
+}
+
+function draftKey(sessionId: string) {
+  return `fitness-tracker:workout-draft:${sessionId}`;
+}
+
+function newDraftSet(orderIndex: number, targetReps: number | null): SessionSet {
+  return {
+    id: `new:${crypto.randomUUID()}`,
+    orderIndex,
+    targetReps,
+    targetWeight: null,
+    actualReps: null,
+    actualWeight: null,
+    quantity: 1,
+    failureReached: false,
+    expectedRepsHit: null,
+    setRating: null,
+    notes: "",
+  };
+}
+
+function newDraftExercise(orderIndex: number): SessionExercise {
+  return {
+    id: `new:${crypto.randomUUID()}`,
+    name: `Exercise ${orderIndex + 1}`,
+    targetMuscleGroup: "",
+    plannedReps: null,
+    intensity: null,
+    completedAt: null,
+    notes: "",
+    sets: [newDraftSet(0, null)],
+  };
+}
+
+function numberFromString(value: string) {
+  const trimmed = value.trim();
+
+  if (trimmed === "") {
     return null;
   }
 
-  const number = Number(value);
+  const number = Number(trimmed);
   return Number.isFinite(number) ? number : null;
 }

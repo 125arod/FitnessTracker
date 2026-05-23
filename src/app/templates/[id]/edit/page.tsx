@@ -41,6 +41,7 @@ export default async function EditTemplatePage({ params }: { params: Promise<{ i
         initialNotes={template.notes ?? ""}
         initialExercises={template.exercises.map((exercise) => ({
           name: exercise.name,
+          plannedReps: exercise.sets[0]?.targetReps?.toString() ?? "",
           sets: exercise.sets.map((set) => ({
             targetReps: set.targetReps?.toString() ?? "",
             targetWeight: set.targetWeight?.toString() ?? "",

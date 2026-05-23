@@ -15,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <div className="min-h-screen bg-zinc-50 text-zinc-950">
+        <div className="min-h-screen bg-[#040706] text-[#E6F1EC]">
           <Nav />
           <main className="mx-auto max-w-5xl px-4 py-5 pb-24 md:pb-8">{children}</main>
         </div>

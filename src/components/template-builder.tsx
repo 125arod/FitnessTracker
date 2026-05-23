@@ -3,7 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { createTemplate, updateTemplate } from "@/lib/actions";
-import { SubmitButton } from "@/components/submit-button";
+import { ExerciseNameCombobox } from "@/components/exercise-name-combobox";
 
 type PlannedSet = {
   targetReps: string;
@@ -13,10 +13,11 @@ type PlannedSet = {
 
 type Exercise = {
   name: string;
+  plannedReps: string;
   sets: PlannedSet[];
 };
 
-const emptySet = (): PlannedSet => ({ targetReps: "", targetWeight: "", quantity: "1" });
+const emptySet = (targetReps = ""): PlannedSet => ({ targetReps, targetWeight: "", quantity: "1" });
 
 export function TemplateBuilder({
   templateId,
@@ -33,8 +34,14 @@ export function TemplateBuilder({
 }) {
   const [name, setName] = useState(initialName);
   const [notes, setNotes] = useState(initialNotes);
+  const [expandedExerciseIndex, setExpandedExerciseIndex] = useState<number | null>(null);
   const [exercises, setExercises] = useState<Exercise[]>(
-    initialExercises ?? [{ name: "", sets: [emptySet(), emptySet(), emptySet()] }],
+    initialExercises?.length
+      ? initialExercises.map((exercise) => ({
+          ...exercise,
+          plannedReps: exercise.plannedReps || exercise.sets[0]?.targetReps || "",
+        }))
+      : [{ name: "", plannedReps: "", sets: [emptySet()] }],
   );
 
   const payload = {
@@ -56,6 +63,20 @@ export function TemplateBuilder({
     setExercises((items) => items.map((item, i) => (i === index ? { ...item, name: value } : item)));
   }
 
+  function updatePlannedReps(exerciseIndex: number, value: string) {
+    setExercises((items) =>
+      items.map((exercise, index) =>
+        index === exerciseIndex
+          ? {
+              ...exercise,
+              plannedReps: value,
+              sets: exercise.sets.map((set) => ({ ...set, targetReps: value })),
+            }
+          : exercise,
+      ),
+    );
+  }
+
   function updateSet(exerciseIndex: number, setIndex: number, key: keyof PlannedSet, value: string) {
     setExercises((items) =>
       items.map((exercise, i) =>
@@ -69,132 +90,200 @@ export function TemplateBuilder({
     );
   }
 
+  function resizeExerciseSets(exerciseIndex: number, value: string) {
+    const count = value.trim() === "" ? 0 : Math.max(1, Math.min(20, Number(value) || 1));
+    setExercises((items) =>
+      items.map((exercise, index) => {
+        if (index !== exerciseIndex) return exercise;
+        if (exercise.sets.length === count) return exercise;
+
+        return {
+          ...exercise,
+          sets:
+            exercise.sets.length > count
+              ? exercise.sets.slice(0, count)
+              : [
+                  ...exercise.sets,
+                  ...Array.from({ length: count - exercise.sets.length }, () => emptySet(exercise.plannedReps)),
+                ],
+        };
+      }),
+    );
+  }
+
+  function ensureExerciseHasSet(exerciseIndex: number) {
+    setExercises((items) =>
+      items.map((exercise, index) =>
+        index === exerciseIndex && exercise.sets.length === 0
+          ? { ...exercise, sets: [emptySet(exercise.plannedReps)] }
+          : exercise,
+      ),
+    );
+  }
+
+  function addExercise() {
+    setExercises((items) => [...items, { name: "", plannedReps: "", sets: [emptySet()] }]);
+    setExpandedExerciseIndex(null);
+  }
+
+  function removeExercise(exerciseIndex: number) {
+    setExercises((items) => items.filter((_, index) => index !== exerciseIndex));
+    setExpandedExerciseIndex(null);
+  }
+
   return (
-    <form action={templateId ? updateTemplate : createTemplate} className="space-y-4 rounded-lg border border-zinc-200 bg-white p-4">
+    <form action={templateId ? updateTemplate : createTemplate} className="space-y-4">
       {templateId ? <input type="hidden" name="id" value={templateId} /> : null}
       <input type="hidden" name="template" value={JSON.stringify(payload)} />
-      <datalist id="exercise-name-options">
-        {exerciseNames.map((exerciseName) => (
-          <option key={exerciseName} value={exerciseName} />
-        ))}
-      </datalist>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm font-medium text-zinc-700">
-          Name
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="field"
-            placeholder="Upper body A"
-            required
-          />
-        </label>
-        <label className="grid gap-1 text-sm font-medium text-zinc-700">
-          Notes
-          <input
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            className="field"
-            placeholder="Bench focus"
-          />
-        </label>
-      </div>
 
-      <div className="space-y-3">
-        {exercises.map((exercise, exerciseIndex) => (
-          <div key={exerciseIndex} className="rounded-md border border-zinc-200 p-3">
-            <div className="mb-3 flex gap-2">
-              <input
-                value={exercise.name}
-                onChange={(event) => updateExercise(exerciseIndex, event.target.value)}
-                className="field"
-                placeholder="Exercise name"
-                list="exercise-name-options"
-                required
-              />
-              <button
-                type="button"
-                title="Remove exercise"
-                onClick={() => setExercises((items) => items.filter((_, i) => i !== exerciseIndex))}
-                className="icon-button"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="space-y-2">
-              {exercise.sets.map((set, setIndex) => (
-                <div key={setIndex} className="rounded-md bg-zinc-50 p-3">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-zinc-500">Set {setIndex + 1}</span>
+      <section className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+        <div className="mb-3">
+          <p className="text-sm font-bold uppercase tracking-wide text-[#D4C2A1]">Template plan</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            Template name
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className="field"
+              placeholder="Upper body A"
+              required
+            />
+          </label>
+          <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            Notes
+            <input value={notes} onChange={(event) => setNotes(event.target.value)} className="field" placeholder="Bench focus" />
+          </label>
+        </div>
+      </section>
+
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {exercises.map((exercise, exerciseIndex) => {
+          const isExpanded = expandedExerciseIndex === exerciseIndex;
+
+          return (
+            <section
+              key={exerciseIndex}
+              className={`rounded-xl border border-[#1C2622] bg-[#0B1210] p-4 ${
+                isExpanded ? "md:col-span-2 xl:col-span-3" : ""
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <button type="button" className="min-h-12 flex-1 text-left" onClick={() => setExpandedExerciseIndex(isExpanded ? null : exerciseIndex)}>
+                  <span className="block text-base font-bold text-[#E6F1EC]">
+                    {exercise.name.trim() || `Exercise ${exerciseIndex + 1}`}
+                  </span>
+                  <span className="mt-1 block text-sm text-[#9FB3AA]">
+                    {exercise.sets.length} planned sets
+                    {exercise.plannedReps ? ` - ${exercise.plannedReps} reps` : ""}
+                  </span>
+                </button>
+                <button type="button" title="Remove exercise" onClick={() => removeExercise(exerciseIndex)} className="icon-button self-start">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+
+              {isExpanded ? (
+                <div className="mt-3 space-y-3">
+                  <ExerciseNameCombobox
+                    value={exercise.name}
+                    onChange={(value) => updateExercise(exerciseIndex, value)}
+                    exerciseNames={exerciseNames}
+                    placeholder="Exercise name"
+                  />
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                      Planned sets
+                      <input
+                        value={exercise.sets.length || ""}
+                        onChange={(event) => resizeExerciseSets(exerciseIndex, event.target.value)}
+                        onBlur={() => ensureExerciseHasSet(exerciseIndex)}
+                        className="field"
+                        inputMode="numeric"
+                      />
+                    </label>
+                    <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                      Planned reps
+                      <input
+                        value={exercise.plannedReps}
+                        onChange={(event) => updatePlannedReps(exerciseIndex, event.target.value)}
+                        className="field"
+                        inputMode="numeric"
+                        placeholder="Expected reps"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="space-y-2">
+                    {exercise.sets.map((set, setIndex) => (
+                      <div key={setIndex} className="rounded-md border border-[#1C2622] bg-[#121A17] p-3">
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <p className="text-sm font-bold text-[#D4C2A1]">Set {setIndex + 1}</p>
+                          <button
+                            type="button"
+                            title="Remove set"
+                            onClick={() =>
+                              setExercises((items) =>
+                                items.map((item, i) =>
+                                  i === exerciseIndex ? { ...item, sets: item.sets.filter((_, j) => j !== setIndex) } : item,
+                                ),
+                              )
+                            }
+                            className="set-delete-button"
+                          >
+                            X
+                          </button>
+                        </div>
+                        <div className="grid gap-2 sm:grid-cols-[110px_1fr]">
+                          <div className="rounded-md border border-[#1C2622] bg-[#0B1210] px-3 py-2">
+                            <p className="text-[11px] font-bold uppercase text-[#5F6F68]">Expected</p>
+                            <p className="text-sm font-bold text-[#E6F1EC]">{set.targetReps || "Not set"} reps</p>
+                          </div>
+                          <input
+                            value={set.targetWeight}
+                            onChange={(event) => updateSet(exerciseIndex, setIndex, "targetWeight", event.target.value)}
+                            className="field"
+                            inputMode="decimal"
+                            placeholder="Target weight"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      title="Remove set"
                       onClick={() =>
                         setExercises((items) =>
                           items.map((item, i) =>
-                            i === exerciseIndex
-                              ? { ...item, sets: item.sets.filter((_, j) => j !== setIndex) }
-                              : item,
+                            i === exerciseIndex ? { ...item, sets: [...item.sets, emptySet(item.plannedReps)] } : item,
                           ),
                         )
                       }
-                      className="icon-button"
+                      className="secondary-button"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Plus className="h-4 w-4" /> Add set
+                    </button>
+                    <button type="button" className="secondary-button" onClick={() => setExpandedExerciseIndex(null)}>
+                      Save Exercise Draft
                     </button>
                   </div>
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    <input
-                      value={set.targetReps}
-                      onChange={(event) => updateSet(exerciseIndex, setIndex, "targetReps", event.target.value)}
-                      className="field"
-                      inputMode="numeric"
-                      placeholder="Reps"
-                    />
-                    <input
-                      value={set.targetWeight}
-                      onChange={(event) => updateSet(exerciseIndex, setIndex, "targetWeight", event.target.value)}
-                      className="field"
-                      inputMode="decimal"
-                      placeholder="Weight"
-                    />
-                    <input
-                      value={set.quantity}
-                      onChange={(event) => updateSet(exerciseIndex, setIndex, "quantity", event.target.value)}
-                      className="field"
-                      inputMode="numeric"
-                      placeholder="Qty"
-                    />
-                  </div>
                 </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                setExercises((items) =>
-                  items.map((item, i) =>
-                    i === exerciseIndex ? { ...item, sets: [...item.sets, emptySet()] } : item,
-                  ),
-                )
-              }
-              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-zinc-700"
-            >
-              <Plus className="h-4 w-4" /> Add set
-            </button>
-          </div>
-        ))}
+              ) : null}
+            </section>
+          );
+        })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setExercises((items) => [...items, { name: "", sets: [emptySet(), emptySet(), emptySet()] }])}
-          className="secondary-button"
-        >
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+        <button type="button" onClick={addExercise} className="secondary-button">
           <Plus className="h-4 w-4" /> Add exercise
         </button>
-        <SubmitButton>{templateId ? "Update template" : "Create template"}</SubmitButton>
+        <button type="submit" className="primary-button">
+          {templateId ? "Update template" : "Create template"}
+        </button>
       </div>
     </form>
   );

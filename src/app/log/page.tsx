@@ -3,19 +3,47 @@ import { getExerciseNames } from "@/lib/exercises";
 import { prisma } from "@/lib/prisma";
 import { LogActivityForm } from "@/components/log-activity-form";
 
-export default async function LogActivityPage() {
+export default async function LogActivityPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string }>;
+}) {
+  const { saved } = await searchParams;
   await ensureDefaultActivityTypes();
 
-  const [activityTypes, templates, exerciseNames] = await Promise.all([
+  const [activityTypes, templates, exerciseNames, savedWorkouts, savedActivities] = await Promise.all([
     prisma.activityType.findMany({
       where: { isActive: true },
       orderBy: [{ orderIndex: "asc" }, { name: "asc" }],
     }),
     prisma.workoutTemplate.findMany({
       orderBy: { updatedAt: "desc" },
-      select: { id: true, name: true, notes: true },
+      include: {
+        exercises: {
+          orderBy: { orderIndex: "asc" },
+          include: { sets: { orderBy: { orderIndex: "asc" } } },
+        },
+      },
     }),
     getExerciseNames(),
+    prisma.workoutSession.findMany({
+      where: {
+        completedAt: null,
+        OR: [{ status: "PLANNED" }, { status: "NOT_STARTED" }],
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 8,
+      include: { exercises: { include: { sets: true } } },
+    }),
+    prisma.activity.findMany({
+      where: {
+        workoutSession: null,
+        OR: [{ status: "PLANNED" }, { status: "NOT_STARTED" }],
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 8,
+      include: { activityType: true },
+    }),
   ]);
 
   return (
@@ -25,7 +53,20 @@ export default async function LogActivityPage() {
         <p className="mt-1 text-sm text-zinc-500">Manual entry for sport, lifting, endurance, or custom work.</p>
       </header>
 
-      <LogActivityForm activityTypes={activityTypes} templates={templates} exerciseNames={exerciseNames} />
+      {saved === "1" ? (
+        <div className="rounded-xl border border-[#1F7A63] bg-[#0B1210] p-4">
+          <p className="font-bold text-[#E6F1EC]">Saved for later</p>
+          <p className="mt-1 text-sm text-[#9FB3AA]">Your plan is pending and ready below.</p>
+        </div>
+      ) : null}
+
+      <LogActivityForm
+        activityTypes={activityTypes}
+        templates={templates}
+        exerciseNames={exerciseNames}
+        savedWorkouts={savedWorkouts}
+        savedActivities={savedActivities}
+      />
     </div>
   );
 }

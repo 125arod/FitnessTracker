@@ -24,16 +24,23 @@ model Activity {
   activityTypeId  String
   name            String        @default("")
   occurredAt      DateTime      @default(now())
-  durationMinutes Int?
+  durationMinutes Float?
   distance        Float?
   quantity        Float?
   calories        Int?
   intensity       String?
+  status          String        @default("COMPLETED")
+  completedAt     DateTime?
+  autosavedAt     DateTime?
+  passed          Boolean?
   totalWeight     Float?
   liftRating      Int?
   sportOpponent   String?
   sportLocation   String?
   sportResult     String?
+  sportPoints     Int?
+  sportGoals      Int?
+  sportAssists    Int?
   sportScoreFor   Int?
   sportScoreAgainst Int?
   notes           String?
@@ -77,8 +84,10 @@ model WorkoutSession {
   templateId   String?
   activityId   String?           @unique
   name         String
+  status       String            @default("PLANNED")
   startedAt    DateTime          @default(now())
   completedAt  DateTime?
+  autosavedAt  DateTime?
   notes        String?
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
@@ -91,6 +100,10 @@ model WorkoutExercise {
   id         String         @id @default(cuid())
   sessionId  String
   name       String
+  targetMuscleGroup String?
+  intensity  Int?
+  completedAt DateTime?
+  notes      String?
   orderIndex Int
   session    WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   sets       WorkoutSet[]
@@ -110,4 +123,30 @@ model WorkoutSet {
   setRating      Int?
   notes          String?
   exercise       WorkoutExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+}
+
+model AppSetting {
+  id                    String   @id
+  workoutCounterResetAt DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model UserProfile {
+  id        String   @id
+  name      String   @default("Local Athlete")
+  height    String   @default("")
+  weight    String   @default("")
+  bio       String   @default("")
+  identity  String   @default("Balanced: sport, lifting, endurance")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WeightLog {
+  id        String   @id @default(cuid())
+  weightLbs Float
+  loggedAt  DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
 }

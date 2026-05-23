@@ -34,12 +34,16 @@ export default async function TemplatesPage() {
               <div>
                 <h2 className="text-lg font-semibold">{template.name}</h2>
                 {template.notes ? <p className="mt-1 text-sm text-zinc-500">{template.notes}</p> : null}
+                <p className="mt-2 text-sm text-zinc-500">
+                  {template.exercises.length} exercises -{" "}
+                  {template.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0)} planned sets
+                </p>
               </div>
               <div className="flex flex-wrap justify-end gap-2">
                 <form action={startTemplateSession}>
                   <input type="hidden" name="templateId" value={template.id} />
                   <button className="secondary-button" type="submit">
-                    Start
+                    Start Workout Now
                   </button>
                 </form>
                 <Link href={`/templates/${template.id}/edit`} className="secondary-button">
