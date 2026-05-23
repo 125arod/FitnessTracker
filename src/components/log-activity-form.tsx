@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { createManualWorkout, planActivity, startTemplateSession } from "@/lib/actions";
+import { resolveActivityFields, type ActivityFieldKey } from "@/lib/activity-fields";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { ExerciseNameCombobox } from "@/components/exercise-name-combobox";
 
@@ -12,6 +13,7 @@ type ActivityTypeOption = {
   name: string;
   category: string;
   defaultUnit: string | null;
+  logFields: string;
 };
 
 type TemplateOption = {
@@ -170,6 +172,16 @@ export function LogActivityForm({
 
 function StandardLog({ activityType }: { activityType: ActivityTypeOption }) {
   const [occurredAt, setOccurredAt] = useState(todayAtNoon);
+  const enabledFields = resolveActivityFields(activityType.category, activityType.logFields);
+  const hasField = (field: ActivityFieldKey) => enabledFields.includes(field);
+  const hasSportDetails =
+    hasField("sportOpponent") ||
+    hasField("sportLocation") ||
+    hasField("sportGoals") ||
+    hasField("sportAssists") ||
+    hasField("sportPoints") ||
+    hasField("sportScoreFor") ||
+    hasField("sportScoreAgainst");
 
   return (
     <form action={planActivity} onKeyDown={preventImplicitEnterSubmit} className="space-y-4 rounded-lg border border-zinc-200 bg-white p-4">
@@ -181,55 +193,54 @@ function StandardLog({ activityType }: { activityType: ActivityTypeOption }) {
           <input name="name" className="field" placeholder="Game vs Grizzlies, tempo run, evening walk" required />
         </label>
         <DateTimePicker name="occurredAt" value={occurredAt} onChange={setOccurredAt} required />
-        <input name="durationMinutes" inputMode="decimal" className="field" placeholder="Duration, 12 or 12:30" />
-        <input name="calories" inputMode="numeric" className="field" placeholder="Calories optional" />
+        {hasField("durationMinutes") ? (
+          <input name="durationMinutes" inputMode="decimal" className="field" placeholder="Duration, 12 or 12:30" />
+        ) : null}
+        {hasField("calories") ? <input name="calories" inputMode="numeric" className="field" placeholder="Calories optional" /> : null}
       </div>
 
       {activityType.category === "ENDURANCE" ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <input name="distance" inputMode="decimal" className="field" placeholder="Expected distance" />
-          <select name="intensity" className="field" defaultValue="">
-            <option value="">Expected intensity</option>
-            <option value="Easy">Easy</option>
-            <option value="Moderate">Moderate</option>
-            <option value="Hard">Hard</option>
-            <option value="Max effort">Max effort</option>
-          </select>
+          {hasField("distance") ? <input name="distance" inputMode="decimal" className="field" placeholder="Expected distance" /> : null}
+          {hasField("intensity") ? <IntensitySelect label="Expected intensity" /> : null}
         </div>
       ) : null}
 
       {activityType.category === "SPORT" ? (
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <select name="intensity" className="field" defaultValue="">
-              <option value="">Intensity</option>
-              <option value="Easy">Easy</option>
-              <option value="Moderate">Moderate</option>
-              <option value="Hard">Hard</option>
-              <option value="Max effort">Max effort</option>
-            </select>
+            {hasField("intensity") ? <IntensitySelect label="Intensity" /> : null}
           </div>
-          <details className="rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
-            <summary className="cursor-pointer text-sm font-bold text-[var(--accent-secondary)]">Add more details</summary>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <input name="sportOpponent" className="field" placeholder="Opponent" />
-              <input name="sportLocation" className="field" placeholder="Location" />
-            </div>
-          </details>
+          {hasSportDetails ? (
+            <details className="rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
+              <summary className="cursor-pointer text-sm font-bold text-[var(--accent-secondary)]">Add more details</summary>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {hasField("sportOpponent") ? <input name="sportOpponent" className="field" placeholder="Opponent" /> : null}
+                {hasField("sportLocation") ? <input name="sportLocation" className="field" placeholder="Location" /> : null}
+                {hasField("sportGoals") ? <input name="sportGoals" inputMode="numeric" className="field" placeholder="Goals" /> : null}
+                {hasField("sportAssists") ? <input name="sportAssists" inputMode="numeric" className="field" placeholder="Assists" /> : null}
+                {hasField("sportPoints") ? <input name="sportPoints" inputMode="numeric" className="field" placeholder="Points" /> : null}
+                {hasField("sportScoreFor") ? <input name="sportScoreFor" inputMode="numeric" className="field" placeholder="Points for" /> : null}
+                {hasField("sportScoreAgainst") ? <input name="sportScoreAgainst" inputMode="numeric" className="field" placeholder="Points against" /> : null}
+              </div>
+            </details>
+          ) : null}
         </div>
       ) : null}
 
       {activityType.category === "CUSTOM" ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <input name="quantity" inputMode="decimal" className="field" placeholder={activityType.defaultUnit ?? "Quantity"} />
-          <input name="distance" inputMode="decimal" className="field" placeholder="Distance optional" />
+          {hasField("quantity") ? <input name="quantity" inputMode="decimal" className="field" placeholder={activityType.defaultUnit ?? "Quantity"} /> : null}
+          {hasField("distance") ? <input name="distance" inputMode="decimal" className="field" placeholder="Distance optional" /> : null}
         </div>
       ) : null}
 
-      <label className="grid gap-1 text-sm font-medium text-zinc-700">
-        Notes
-        <textarea name="notes" className="field min-h-28" placeholder="How did it go?" />
-      </label>
+      {hasField("notes") ? (
+        <label className="grid gap-1 text-sm font-medium text-zinc-700">
+          Notes
+          <textarea name="notes" className="field min-h-28" placeholder="How did it go?" />
+        </label>
+      ) : null}
       <div className="flex flex-wrap gap-3">
         <button type="submit" name="activityAction" value="save" className="secondary-button">
           Save for Later
@@ -239,6 +250,18 @@ function StandardLog({ activityType }: { activityType: ActivityTypeOption }) {
         </button>
       </div>
     </form>
+  );
+}
+
+function IntensitySelect({ label }: { label: string }) {
+  return (
+    <select name="intensity" className="field" defaultValue="">
+      <option value="">{label}</option>
+      <option value="Easy">Easy</option>
+      <option value="Moderate">Moderate</option>
+      <option value="Hard">Hard</option>
+      <option value="Max effort">Max effort</option>
+    </select>
   );
 }
 

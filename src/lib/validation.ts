@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { activityCategories } from "@/lib/categories";
+import { configurableActivityFields } from "@/lib/activity-fields";
 
 const optionalNumber = z.preprocess((value) => {
   if (typeof value !== "string") {
@@ -59,6 +60,13 @@ export const activityTypeSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(80),
   category: z.enum(activityCategories),
   defaultUnit: z.string().trim().max(24).optional(),
+});
+
+export const activityTypeUpdateSchema = activityTypeSchema.extend({
+  id: z.string().min(1),
+  logFields: z
+    .array(z.enum(configurableActivityFields.map((field) => field.key) as [string, ...string[]]))
+    .default([]),
 });
 
 export const activitySchema = z.object({
