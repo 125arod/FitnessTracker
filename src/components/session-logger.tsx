@@ -315,14 +315,14 @@ export function SessionLogger({
   return (
     <form ref={formRef} action={saveWorkoutSession} onSubmit={preparePayload} className="space-y-4">
       <input ref={payloadRef} type="hidden" name="session" />
-      <section className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-[#D4C2A1]">
+            <p className="text-sm font-bold uppercase tracking-wide text-[var(--accent-secondary)]">
               {planningOnly ? "Pending workout plan" : "Workout in progress"}
             </p>
             {planningOnly ? (
-              <label className="mt-1 grid gap-1 text-sm font-medium text-[#9FB3AA]">
+              <label className="mt-1 grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
                 Workout name
                 <input
                   value={sessionName}
@@ -335,9 +335,9 @@ export function SessionLogger({
                 />
               </label>
             ) : (
-              <h2 className="mt-1 text-xl font-bold text-[#E6F1EC]">{sessionName}</h2>
+              <h2 className="mt-1 text-xl font-bold text-[var(--primary-text)]">{sessionName}</h2>
             )}
-            <p className="mt-1 text-sm text-[#9FB3AA]">
+            <p className="mt-1 text-sm text-[var(--secondary-text)]">
               {autosaveState === "saving" ? "Saving..." : autosaveState === "dirty" ? "Unsaved changes" : "Saved"}
             </p>
           </div>
@@ -357,7 +357,7 @@ export function SessionLogger({
             label="Workout Date & Time"
             required
           />
-          <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+          <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
             Duration
             <input
               value={durationMinutes}
@@ -370,7 +370,7 @@ export function SessionLogger({
               placeholder="12 or 12:30"
             />
           </label>
-          <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+          <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
             Calories optional
             <input
               value={calories}
@@ -402,8 +402,8 @@ export function SessionLogger({
         return (
           <section
             key={exercise.id}
-            className={`rounded-xl border bg-[#0B1210] p-4 ${
-              exercise.completedAt ? "border-[#1F7A63]" : isSelected ? "border-[#D4C2A1]" : "border-[#1C2622]"
+            className={`rounded-xl border bg-[var(--surface)] p-4 ${
+              exercise.completedAt ? "border-[var(--accent)]" : isSelected ? "border-[var(--accent-secondary)]" : "border-[var(--border)]"
             } ${isSelected ? "md:col-span-2 xl:col-span-3" : ""}`}
           >
             <button
@@ -413,13 +413,13 @@ export function SessionLogger({
             >
               <span className="flex items-start justify-between gap-3">
                 <span>
-                  <span className="block text-lg font-bold text-[#E6F1EC]">{exercise.name || `Exercise ${exerciseIndex + 1}`}</span>
-                  <span className="mt-1 block text-sm text-[#9FB3AA]">
+                  <span className="block text-lg font-bold text-[var(--primary-text)]">{exercise.name || `Exercise ${exerciseIndex + 1}`}</span>
+                  <span className="mt-1 block text-sm text-[var(--secondary-text)]">
                     {exercise.sets.length} sets
                     {exercise.targetMuscleGroup ? ` - ${exercise.targetMuscleGroup}` : ""}
                   </span>
                 </span>
-                <span className="rounded-md border border-[#1C2622] bg-[#121A17] px-2 py-1 text-xs font-bold text-[#D4C2A1]">
+                <span className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] px-2 py-1 text-xs font-bold text-[var(--accent-secondary)]">
                   {exercise.completedAt ? "Complete" : isSelected ? "Open" : "Select"}
                 </span>
               </span>
@@ -459,7 +459,7 @@ export function SessionLogger({
                       </label>
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                      <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
                         Planned sets
                         <input
                           value={exercise.sets.length || ""}
@@ -469,7 +469,7 @@ export function SessionLogger({
                           inputMode="numeric"
                         />
                       </label>
-                      <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                      <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
                         Planned reps
                         <input
                           value={exercise.plannedReps ?? ""}
@@ -483,7 +483,7 @@ export function SessionLogger({
                   </div>
                 ) : null}
 
-                <label className="grid gap-1 text-sm font-medium text-[#9FB3AA] sm:max-w-56">
+                <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)] sm:max-w-56">
                   Exercise intensity
                   <input
                     value={exercise.intensity ?? ""}
@@ -496,7 +496,7 @@ export function SessionLogger({
                   />
                 </label>
 
-                {exercise.notes ? <p className="text-sm text-[#9FB3AA]">{exercise.notes}</p> : null}
+                {exercise.notes ? <p className="text-sm text-[var(--secondary-text)]">{exercise.notes}</p> : null}
 
                 <div className="space-y-2">
                   {exercise.sets.map((set) => (
@@ -507,17 +507,17 @@ export function SessionLogger({
                           ? "set-hit-selected"
                           : setStatus[set.id] === "failed"
                             ? "set-miss-selected"
-                            : "border border-[#1C2622] bg-[#121A17]"
+                            : "border border-[var(--border)] bg-[var(--elevated-surface)]"
                       }`}
                     >
                       <div className="mb-2 flex items-start justify-between gap-2">
-                        <div className="set-meta text-xs text-[#9FB3AA]">
+                        <div className="set-meta text-xs text-[var(--secondary-text)]">
                           Set {set.orderIndex + 1}
-                          <div className="set-target text-sm font-semibold text-[#E6F1EC]">
+                          <div className="set-target text-sm font-semibold text-[var(--primary-text)]">
                             {set.targetReps ?? "-"} reps {set.targetWeight ? `@ ${set.targetWeight}` : ""}
                           </div>
                         </div>
-                        <span className="rounded-md bg-black/15 px-2 py-1 text-xs font-bold text-[#D4C2A1]">
+                        <span className="rounded-md bg-black/15 px-2 py-1 text-xs font-bold text-[var(--accent-secondary)]">
                           {setStatus[set.id] === "passed" ? "PASSED" : setStatus[set.id] === "failed" ? "FAILED" : "READY"}
                         </span>
                       </div>
@@ -525,9 +525,9 @@ export function SessionLogger({
                       {mode === "editor" ? (
                         <div className="space-y-2">
                           <div className="grid gap-2 sm:grid-cols-[110px_1fr]">
-                            <div className="rounded-md border border-[#1C2622] bg-[#0B1210] px-3 py-2">
-                              <p className="text-[11px] font-bold uppercase text-[#5F6F68]">Expected</p>
-                              <p className="text-sm font-bold text-[#E6F1EC]">{set.targetReps ?? "Not set"} reps</p>
+                            <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+                              <p className="text-[11px] font-bold uppercase text-[var(--muted-text)]">Expected</p>
+                              <p className="text-sm font-bold text-[var(--primary-text)]">{set.targetReps ?? "Not set"} reps</p>
                             </div>
                           <input
                             value={set.targetWeight ?? ""}
@@ -566,7 +566,7 @@ export function SessionLogger({
                             </button>
                           </div>
                           {setStatus[set.id] === "passed" ? (
-                            <div className="mt-2 grid gap-2 rounded-md border border-[#1C2622] bg-[#0B1210] p-3 sm:grid-cols-2">
+                            <div className="mt-2 grid gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] p-3 sm:grid-cols-2">
                               <ResultPreview label="Actual reps" value={set.targetReps?.toString() ?? "Not set"} />
                               <ResultPreview label="Actual weight" value={set.targetWeight !== null ? `${set.targetWeight}` : "Not set"} />
                             </div>
@@ -631,7 +631,7 @@ export function SessionLogger({
       })}
       </div>
 
-      <div className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <div className="flex flex-wrap gap-2">
           {mode === "editor" ? (
             planningOnly ? (
@@ -677,8 +677,8 @@ export function SessionLogger({
 function ResultPreview({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase text-[#5F6F68]">{label}</p>
-      <p className="text-sm font-bold text-[#E6F1EC]">{value}</p>
+      <p className="text-[11px] font-bold uppercase text-[var(--muted-text)]">{label}</p>
+      <p className="text-sm font-bold text-[var(--primary-text)]">{value}</p>
     </div>
   );
 }

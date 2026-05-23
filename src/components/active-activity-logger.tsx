@@ -119,15 +119,15 @@ export function ActiveActivityLogger({ activity }: { activity: ActiveActivity })
   const isEndurance = activity.activityType.category === "ENDURANCE";
 
   return (
-    <form ref={formRef} action={updateActiveActivity} onChange={markDirty} onInput={markDirty} className="space-y-4 rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+    <form ref={formRef} action={updateActiveActivity} onChange={markDirty} onInput={markDirty} className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <input type="hidden" name="id" value={activity.id} />
       <input type="hidden" name="activityTypeId" value={activity.activityTypeId} />
       <input type="hidden" name="occurredAt" value={dateTime} />
 
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-[#D4C2A1]">Active {activity.activityType.name}</p>
-          <p className="mt-1 text-xs font-semibold text-[#9FB3AA]">
+          <p className="text-sm font-bold uppercase tracking-wide text-[var(--accent-secondary)]">Active {activity.activityType.name}</p>
+          <p className="mt-1 text-xs font-semibold text-[var(--secondary-text)]">
             {saveState === "saving" ? "Saving..." : saveState === "dirty" ? "Unsaved changes" : "Saved"}
           </p>
         </div>

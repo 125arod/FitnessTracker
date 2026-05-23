@@ -124,12 +124,12 @@ export default async function DashboardPage({
 
   return (
     <div className="space-y-5">
-      <section className={`rounded-xl border border-[#1C2622] bg-[#0B1210] p-4 sm:p-5 ${finished === "1" ? "dashboard-flash" : ""}`}>
+      <section className={`rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 ${finished === "1" ? "dashboard-flash" : ""}`}>
         <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-start">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#D4C2A1]">{formatDate(new Date())}</p>
-            <h1 className="mt-2 text-3xl font-black tracking-normal text-[#E6F1EC]">Fitness Tracker</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9FB3AA]">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-secondary)]">{formatDate(new Date())}</p>
+            <h1 className="mt-2 text-3xl font-black tracking-normal text-[var(--primary-text)]">Fitness Tracker</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--secondary-text)]">
               {weeklyTone}. {weekly.length} activities logged this week with {formatDuration(minutes)} active.
             </p>
           </div>
@@ -162,12 +162,12 @@ export default async function DashboardPage({
       </section>
 
       {openWorkouts[0] || openActivities[0] ? (
-        <section className="rounded-xl border border-[#1F7A63] bg-[#0B1210] p-4">
+        <section className="rounded-xl border border-[var(--accent)] bg-[var(--surface)] p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-[#D4C2A1]">Current workout</p>
-              <h2 className="mt-1 text-xl font-black text-[#E6F1EC]">{openWorkouts[0]?.name ?? openActivities[0]?.name}</h2>
-              <p className="mt-1 text-sm text-[#9FB3AA]">In progress. Last saved {formatDate(openWorkouts[0]?.updatedAt ?? openActivities[0].updatedAt)}.</p>
+              <p className="text-sm font-bold uppercase tracking-wide text-[var(--accent-secondary)]">Current workout</p>
+              <h2 className="mt-1 text-xl font-black text-[var(--primary-text)]">{openWorkouts[0]?.name ?? openActivities[0]?.name}</h2>
+              <p className="mt-1 text-sm text-[var(--secondary-text)]">In progress. Last saved {formatDate(openWorkouts[0]?.updatedAt ?? openActivities[0].updatedAt)}.</p>
             </div>
             <Link href={openWorkouts[0] ? `/sessions/${openWorkouts[0].id}` : `/activities/${openActivities[0].id}`} className="primary-button">
               Resume
@@ -177,16 +177,16 @@ export default async function DashboardPage({
       ) : null}
 
       {savedWorkouts.length > 0 || savedActivities.length > 0 ? (
-        <section className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#E6F1EC]">Saved for later</h2>
-            <Link href="/history" className="text-sm font-bold text-[#9FB3AA]">View all</Link>
+            <h2 className="text-lg font-bold text-[var(--primary-text)]">Saved for later</h2>
+            <Link href="/history" className="text-sm font-bold text-[var(--secondary-text)]">View all</Link>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {savedWorkouts.map((workout) => (
-              <div key={workout.id} className="rounded-lg border border-[#1C2622] bg-[#121A17] p-3">
-                <p className="font-semibold text-[#E6F1EC]">{workout.name}</p>
-                <p className="mt-1 text-sm text-[#9FB3AA]">{workout.exercises.length} exercises planned</p>
+              <div key={workout.id} className="rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
+                <p className="font-semibold text-[var(--primary-text)]">{workout.name}</p>
+                <p className="mt-1 text-sm text-[var(--secondary-text)]">{workout.exercises.length} exercises planned</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link href={`/sessions/${workout.id}?edit=1`} className="secondary-button">
                     Edit plan
@@ -198,9 +198,9 @@ export default async function DashboardPage({
               </div>
             ))}
             {savedActivities.map((activity) => (
-              <div key={activity.id} className="rounded-lg border border-[#1C2622] bg-[#121A17] p-3">
-                <p className="font-semibold text-[#E6F1EC]">{activity.name}</p>
-                <p className="mt-1 text-sm text-[#9FB3AA]">{activity.activityType.name} ready to start</p>
+              <div key={activity.id} className="rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
+                <p className="font-semibold text-[var(--primary-text)]">{activity.name}</p>
+                <p className="mt-1 text-sm text-[var(--secondary-text)]">{activity.activityType.name} ready to start</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link href={`/activities/${activity.id}?edit=1`} className="secondary-button">
                     Edit plan
@@ -216,21 +216,21 @@ export default async function DashboardPage({
       ) : null}
 
       <section className="grid gap-4 lg:grid-cols-[1fr_18rem]">
-        <div className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#E6F1EC]">Recent activity</h2>
-            <Link href="/history" className="inline-flex items-center gap-1 text-sm font-bold text-[#9FB3AA]">
+            <h2 className="text-lg font-bold text-[var(--primary-text)]">Recent activity</h2>
+            <Link href="/history" className="inline-flex items-center gap-1 text-sm font-bold text-[var(--secondary-text)]">
               View all <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="divide-y divide-[#1C2622]">
+          <div className="divide-y divide-[var(--border)]">
             {recentItems.map((item) =>
               item.kind === "workout" ? (
                 <div key={`workout-${item.id}`} className="py-3">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-[#E6F1EC]">{item.workout.name}</p>
-                      <p className="text-sm text-[#9FB3AA]">
+                      <p className="font-semibold text-[var(--primary-text)]">{item.workout.name}</p>
+                      <p className="text-sm text-[var(--secondary-text)]">
                         {item.workout.status === "IN_PROGRESS" ? "Workout in progress" : "Saved workout"}
                       </p>
                     </div>
@@ -250,14 +250,14 @@ export default async function DashboardPage({
                 <div key={`activity-${item.id}`} className="py-3">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-[#E6F1EC]">{item.activity.name || item.activity.activityType.name}</p>
-                      <p className="text-sm text-[#9FB3AA]">
+                      <p className="font-semibold text-[var(--primary-text)]">{item.activity.name || item.activity.activityType.name}</p>
+                      <p className="text-sm text-[var(--secondary-text)]">
                         {item.activity.activityType.name} - {item.activity.activityType.category}
                       </p>
                     </div>
                     {item.activity.status === "COMPLETED" ? (
                       item.activity.durationMinutes !== null ? (
-                        <p className="rounded-md border border-[#1C2622] bg-[#121A17] px-2 py-1 text-sm font-bold text-[#D4C2A1]">
+                        <p className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] px-2 py-1 text-sm font-bold text-[var(--accent-secondary)]">
                           {formatDuration(item.activity.durationMinutes)}
                         </p>
                       ) : null
@@ -276,25 +276,25 @@ export default async function DashboardPage({
               ),
             )}
             {recentItems.length === 0 ? (
-              <p className="py-6 text-sm text-[#9FB3AA]">No activities logged yet.</p>
+              <p className="py-6 text-sm text-[var(--secondary-text)]">No activities logged yet.</p>
             ) : null}
           </div>
         </div>
 
-        <aside className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
-          <h2 className="text-lg font-bold text-[#E6F1EC]">Category mix</h2>
+        <aside className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <h2 className="text-lg font-bold text-[var(--primary-text)]">Category mix</h2>
           <dl className="mt-3 space-y-3 text-sm">
             {activityCategories.map((category) => {
               const count = weekly.filter((activity) => activity.activityType.category === category).length;
               return (
                 <div key={category}>
                   <div className="flex justify-between gap-3">
-                    <dt className="font-medium text-[#9FB3AA]">{category}</dt>
-                    <dd className="font-bold text-[#E6F1EC]">{count}</dd>
+                    <dt className="font-medium text-[var(--secondary-text)]">{category}</dt>
+                    <dd className="font-bold text-[var(--primary-text)]">{count}</dd>
                   </div>
-                  <div className="mt-1 h-2 rounded-full bg-[#121A17]">
+                  <div className="mt-1 h-2 rounded-full bg-[var(--elevated-surface)]">
                     <div
-                      className="h-2 rounded-full bg-[#1F7A63]"
+                      className="h-2 rounded-full bg-[var(--accent)]"
                       style={{ width: `${weekly.length ? Math.max(8, (count / weekly.length) * 100) : 0}%` }}
                     />
                   </div>
@@ -302,9 +302,9 @@ export default async function DashboardPage({
               );
             })}
           </dl>
-          <div className="mt-4 rounded-lg border border-[#1C2622] bg-[#121A17] p-3">
-            <p className="text-sm font-semibold text-[#E6F1EC]">{typeCount} active types</p>
-            <p className="mt-1 text-xs text-[#9FB3AA]">{templateCount} lifting templates ready.</p>
+          <div className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
+            <p className="text-sm font-semibold text-[var(--primary-text)]">{typeCount} active types</p>
+            <p className="mt-1 text-xs text-[var(--secondary-text)]">{templateCount} lifting templates ready.</p>
           </div>
         </aside>
       </section>
@@ -314,47 +314,47 @@ export default async function DashboardPage({
 
 function Metric({ label, value, helper }: { label: string; value: string; helper: string }) {
   return (
-    <div className="rounded-lg border border-[#1C2622] bg-[#121A17] p-4">
-      <p className="text-sm font-medium text-[#9FB3AA]">{label}</p>
-      <p className="mt-2 text-3xl font-black text-[#E6F1EC]">{value}</p>
-      <p className="mt-1 text-xs text-[#5F6F68]">{helper}</p>
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-4">
+      <p className="text-sm font-medium text-[var(--secondary-text)]">{label}</p>
+      <p className="mt-2 text-3xl font-black text-[var(--primary-text)]">{value}</p>
+      <p className="mt-1 text-xs text-[var(--muted-text)]">{helper}</p>
     </div>
   );
 }
 
 function ProgressCard({ activeDays, progress }: { activeDays: number; progress: number }) {
   return (
-    <article className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+    <article className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-bold text-[#9FB3AA]">Weekly consistency</p>
-          <h2 className="mt-1 text-2xl font-black text-[#E6F1EC]">{activeDays}/{weeklyGoal} days</h2>
+          <p className="text-sm font-bold text-[var(--secondary-text)]">Weekly consistency</p>
+          <h2 className="mt-1 text-2xl font-black text-[var(--primary-text)]">{activeDays}/{weeklyGoal} days</h2>
         </div>
-        <span className="rounded-md bg-[#121A17] p-2 text-[#D4C2A1]">
+        <span className="rounded-md bg-[var(--elevated-surface)] p-2 text-[var(--accent-secondary)]">
           <Goal className="h-5 w-5" />
         </span>
       </div>
-      <div className="mt-4 h-3 rounded-full bg-[#121A17]">
-        <div className="h-3 rounded-full bg-[#1F7A63]" style={{ width: `${progress}%` }} />
+      <div className="mt-4 h-3 rounded-full bg-[var(--elevated-surface)]">
+        <div className="h-3 rounded-full bg-[var(--accent)]" style={{ width: `${progress}%` }} />
       </div>
-      <p className="mt-3 text-sm text-[#9FB3AA]">{progress}% of this week&apos;s consistency goal.</p>
+      <p className="mt-3 text-sm text-[var(--secondary-text)]">{progress}% of this week&apos;s consistency goal.</p>
     </article>
   );
 }
 
 function StreakCard({ streak }: { streak: number }) {
   return (
-    <article className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+    <article className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-bold text-[#9FB3AA]">Daily streak</p>
-          <h2 className="mt-1 text-2xl font-black text-[#E6F1EC]">{streak} days</h2>
+          <p className="text-sm font-bold text-[var(--secondary-text)]">Daily streak</p>
+          <h2 className="mt-1 text-2xl font-black text-[var(--primary-text)]">{streak} days</h2>
         </div>
-        <span className="rounded-md bg-[#121A17] p-2 text-[#2E7D32]">
+        <span className="rounded-md bg-[var(--elevated-surface)] p-2 text-[var(--success)]">
           <Flame className="h-5 w-5" />
         </span>
       </div>
-      <p className="mt-4 text-sm text-[#9FB3AA]">
+      <p className="mt-4 text-sm text-[var(--secondary-text)]">
         {streak > 0 ? "Momentum building. Keep the chain moving." : "Back at it. Log today to start momentum."}
       </p>
     </article>
@@ -371,26 +371,26 @@ function WeeklySummaryCard({
   totalWeight: number;
 }) {
   return (
-    <article className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+    <article className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-bold text-[#9FB3AA]">Weekly summary</p>
-          <h2 className="mt-1 text-2xl font-black text-[#E6F1EC]">{compactNumber(minutes, " min")}</h2>
+          <p className="text-sm font-bold text-[var(--secondary-text)]">Weekly summary</p>
+          <h2 className="mt-1 text-2xl font-black text-[var(--primary-text)]">{compactNumber(minutes, " min")}</h2>
         </div>
-        <span className="rounded-md bg-[#121A17] p-2 text-[#D4C2A1]">
+        <span className="rounded-md bg-[var(--elevated-surface)] p-2 text-[var(--accent-secondary)]">
           <Timer className="h-5 w-5" />
         </span>
       </div>
       <div className="mt-4 grid grid-cols-7 gap-1">
         {weekDays.map((day) => (
           <div key={day.key} className="text-center">
-            <div className={`mx-auto h-8 rounded-md border ${day.active ? "border-[#1F7A63] bg-[#1F7A63]" : "border-[#1C2622] bg-[#121A17]"}`} />
-            <p className="mt-1 text-[11px] font-bold text-[#5F6F68]">{day.label}</p>
+            <div className={`mx-auto h-8 rounded-md border ${day.active ? "border-[var(--accent)] bg-[var(--accent)]" : "border-[var(--border)] bg-[var(--elevated-surface)]"}`} />
+            <p className="mt-1 text-[11px] font-bold text-[var(--muted-text)]">{day.label}</p>
           </div>
         ))}
       </div>
-      <p className="mt-3 flex items-center gap-2 text-sm text-[#9FB3AA]">
-        <Trophy className="h-4 w-4 text-[#D4C2A1]" />
+      <p className="mt-3 flex items-center gap-2 text-sm text-[var(--secondary-text)]">
+        <Trophy className="h-4 w-4 text-[var(--accent-secondary)]" />
         {compactNumber(totalWeight, " lb")} lifted this week.
       </p>
     </article>

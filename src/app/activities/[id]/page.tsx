@@ -33,9 +33,9 @@ export default async function ActivityResultsPage({
     <div className="space-y-5">
       <header className="space-y-3">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-[#D4C2A1]">Activity results</p>
-          <h1 className="mt-1 text-3xl font-bold text-[#E6F1EC]">{activity.name || activity.activityType.name}</h1>
-          <p className="mt-1 text-sm text-[#9FB3AA]">
+          <p className="text-sm font-bold uppercase tracking-wide text-[var(--accent-secondary)]">Activity results</p>
+          <h1 className="mt-1 text-3xl font-bold text-[var(--primary-text)]">{activity.name || activity.activityType.name}</h1>
+          <p className="mt-1 text-sm text-[var(--secondary-text)]">
             {activity.activityType.name} - {formatDateTime(activity.occurredAt)} - {activity.activityType.category}
           </p>
         </div>
@@ -65,12 +65,12 @@ export default async function ActivityResultsPage({
       {isActive ? <ActiveActivityLogger activity={activity} /> : null}
       {isEditing && !isActive ? <ActivityHistoryEditForm activity={activity} /> : null}
 
-      <section className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm font-medium text-[#9FB3AA]">Logged {formatDateTime(activity.occurredAt)}</p>
-            <h2 className="text-2xl font-bold text-[#E6F1EC]">{primaryValue(activity)}</h2>
-            <p className="text-sm text-[#9FB3AA]">{primaryLabel(activity)}</p>
+            <p className="text-sm font-medium text-[var(--secondary-text)]">Logged {formatDateTime(activity.occurredAt)}</p>
+            <h2 className="text-2xl font-bold text-[var(--primary-text)]">{primaryValue(activity)}</h2>
+            <p className="text-sm text-[var(--secondary-text)]">{primaryLabel(activity)}</p>
           </div>
           <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
             <BannerStat label="Duration" value={formatDuration(activity.durationMinutes)} />
@@ -82,15 +82,15 @@ export default async function ActivityResultsPage({
       </section>
 
       {isSport ? (
-        <section className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
-          <h2 className="text-lg font-bold text-[#E6F1EC]">Sport details</h2>
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <h2 className="text-lg font-bold text-[var(--primary-text)]">Sport details</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
             <BannerStat label="Points" value={compactNumber(activity.sportPoints)} />
             <BannerStat label="Assists" value={compactNumber(activity.sportAssists)} />
             <BannerStat label="Goals" value={compactNumber(activity.sportGoals)} />
             <BannerStat label="Against" value={compactNumber(activity.sportScoreAgainst)} />
           </div>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#9FB3AA]">
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--secondary-text)]">
             {activity.sportOpponent ? <InlineStat label="Opponent" value={activity.sportOpponent} /> : null}
             {activity.sportLocation ? <InlineStat label="Location" value={activity.sportLocation} /> : null}
             {activity.sportResult ? <InlineStat label="Result" value={activity.sportResult} /> : null}
@@ -100,9 +100,9 @@ export default async function ActivityResultsPage({
       ) : null}
 
       {activity.notes ? (
-        <section className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
-          <h2 className="text-lg font-bold text-[#E6F1EC]">Notes</h2>
-          <p className="mt-2 text-sm text-[#9FB3AA]">{activity.notes}</p>
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <h2 className="text-lg font-bold text-[var(--primary-text)]">Notes</h2>
+          <p className="mt-2 text-sm text-[var(--secondary-text)]">{activity.notes}</p>
         </section>
       ) : null}
     </div>
@@ -111,9 +111,9 @@ export default async function ActivityResultsPage({
 
 function BannerStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-[#1C2622] bg-[#121A17] px-3 py-2">
-      <p className="font-semibold text-[#E6F1EC]">{value}</p>
-      <p className="text-xs text-[#9FB3AA]">{label}</p>
+    <div className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] px-3 py-2">
+      <p className="font-semibold text-[var(--primary-text)]">{value}</p>
+      <p className="text-xs text-[var(--secondary-text)]">{label}</p>
     </div>
   );
 }
@@ -121,7 +121,7 @@ function BannerStat({ label, value }: { label: string; value: string }) {
 function InlineStat({ label, value }: { label: string; value: string }) {
   return (
     <span>
-      <span className="font-semibold text-[#D4C2A1]">{label}:</span> {value}
+      <span className="font-semibold text-[var(--accent-secondary)]">{label}:</span> {value}
     </span>
   );
 }

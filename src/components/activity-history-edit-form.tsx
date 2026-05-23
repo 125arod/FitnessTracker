@@ -32,29 +32,29 @@ export function ActivityHistoryEditForm({ activity }: ActivityHistoryEditFormPro
   const isSport = activity.activityType.category === "SPORT";
 
   return (
-    <form action={updateActivityHistory} className="mt-3 rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+    <form action={updateActivityHistory} className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <input type="hidden" name="id" value={activity.id} />
       <input type="hidden" name="occurredAt" value={dateTime} />
 
       <div className="mb-3">
-        <h3 className="text-base font-bold text-[#E6F1EC]">Edit entry</h3>
-        <p className="mt-1 text-sm text-[#9FB3AA]">Update the date, time, stats, and notes for this log.</p>
+        <h3 className="text-base font-bold text-[var(--primary-text)]">Edit entry</h3>
+        <p className="mt-1 text-sm text-[var(--secondary-text)]">Update the date, time, stats, and notes for this log.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm font-medium text-[#9FB3AA] sm:col-span-2">
+        <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)] sm:col-span-2">
           Activity name
           <input name="name" className="field" defaultValue={activity.name} required />
         </label>
 
         <DateTimePicker value={dateTime} onChange={setDateTime} label="Activity Date & Time" required />
 
-        <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+        <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
           Duration
           <input name="durationMinutes" inputMode="decimal" className="field" placeholder="12 or 12:30" defaultValue={activity.durationMinutes ?? ""} />
         </label>
 
-        <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+        <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
           Distance
           <input
             name="distance"
@@ -67,7 +67,7 @@ export function ActivityHistoryEditForm({ activity }: ActivityHistoryEditFormPro
           />
         </label>
 
-        <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+        <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
           Quantity
           <input
             name="quantity"
@@ -80,12 +80,12 @@ export function ActivityHistoryEditForm({ activity }: ActivityHistoryEditFormPro
           />
         </label>
 
-        <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+        <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
           Calories
           <input name="calories" type="number" min="0" inputMode="numeric" className="field" defaultValue={activity.calories ?? ""} />
         </label>
 
-        <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+        <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
           Intensity
           <select name="intensity" className="field" defaultValue={activity.intensity ?? ""}>
             <option value="">Not set</option>
@@ -98,23 +98,23 @@ export function ActivityHistoryEditForm({ activity }: ActivityHistoryEditFormPro
 
         {isSport ? (
           <>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Points
               <input name="sportPoints" type="number" min="0" inputMode="numeric" className="field" defaultValue={activity.sportPoints ?? ""} />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Assists
               <input name="sportAssists" type="number" min="0" inputMode="numeric" className="field" defaultValue={activity.sportAssists ?? ""} />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Goals
               <input name="sportGoals" type="number" min="0" inputMode="numeric" className="field" defaultValue={activity.sportGoals ?? ""} />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Points for
               <input name="sportScoreFor" type="number" min="0" inputMode="numeric" className="field" defaultValue={activity.sportScoreFor ?? ""} />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Points against
               <input
                 name="sportScoreAgainst"
@@ -125,22 +125,22 @@ export function ActivityHistoryEditForm({ activity }: ActivityHistoryEditFormPro
                 defaultValue={activity.sportScoreAgainst ?? ""}
               />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Opponent
               <input name="sportOpponent" className="field" defaultValue={activity.sportOpponent ?? ""} />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Location
               <input name="sportLocation" className="field" defaultValue={activity.sportLocation ?? ""} />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Result
               <input name="sportResult" className="field" defaultValue={activity.sportResult ?? ""} />
             </label>
           </>
         ) : null}
 
-        <label className="grid gap-1 text-sm font-medium text-[#9FB3AA] sm:col-span-2">
+        <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)] sm:col-span-2">
           Notes
           <textarea name="notes" className="field min-h-24" defaultValue={activity.notes ?? ""} />
         </label>

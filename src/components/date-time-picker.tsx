@@ -51,16 +51,16 @@ export function DateTimePicker({ value, onChange, name, label = "Date and time",
   return (
     <div ref={pickerRef} className="relative grid gap-1 text-sm font-medium text-zinc-700">
       {name ? <input type="hidden" name={name} value={value} required={required} /> : null}
-      <span className="text-xs font-bold uppercase tracking-wide text-[#D4C2A1]">{label}</span>
+      <span className="text-xs font-bold uppercase tracking-wide text-[var(--accent-secondary)]">{label}</span>
       <button type="button" className="field flex items-center justify-between text-left" onClick={openPicker}>
         <span>{formatDateTime(value)}</span>
-        <CalendarDays className="h-4 w-4 text-[#9FB3AA]" />
+        <CalendarDays className="h-4 w-4 text-[var(--secondary-text)]" />
       </button>
 
       {isOpen ? (
-        <div className="absolute left-0 right-0 top-full z-40 mt-2 rounded-lg border border-[#1C2622] bg-[#0B1210] p-3 shadow-xl sm:right-auto sm:w-80">
+        <div className="absolute left-0 right-0 top-full z-40 mt-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl sm:right-auto sm:w-80">
           <div className="grid gap-3">
-            <label className="grid gap-1 text-sm font-semibold text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-semibold text-[var(--secondary-text)]">
               Date
               <input
                 type="date"
@@ -69,7 +69,7 @@ export function DateTimePicker({ value, onChange, name, label = "Date and time",
                 className="field"
               />
             </label>
-            <label className="grid gap-1 text-sm font-semibold text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-semibold text-[var(--secondary-text)]">
               Time
               <input
                 type="time"

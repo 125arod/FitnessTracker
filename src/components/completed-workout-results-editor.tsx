@@ -128,7 +128,7 @@ export function CompletedWorkoutResultsEditor({ session }: CompletedWorkoutResul
           <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
             <DateTimePicker value={startDateTime} onChange={setStartDateTime} label="Start" required />
             <DateTimePicker value={finishDateTime} onChange={setFinishDateTime} label="Finish" required />
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Intensity
               <select name="intensity" className="field" defaultValue={session.activity?.intensity ?? ""}>
                 <option value="">Not set</option>
@@ -138,11 +138,11 @@ export function CompletedWorkoutResultsEditor({ session }: CompletedWorkoutResul
                 <option value="Max effort">Max effort</option>
               </select>
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Calories
               <input name="calories" className="field" inputMode="numeric" defaultValue={session.activity?.calories ?? ""} />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Lift rating
               <select name="liftRating" className="field" defaultValue={session.activity?.liftRating ?? ""}>
                 <option value="">Not set</option>
@@ -156,7 +156,7 @@ export function CompletedWorkoutResultsEditor({ session }: CompletedWorkoutResul
       </section>
 
       {exercises.map((exercise) => (
-        <section key={exercise.id} className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+        <section key={exercise.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <input
             value={exercise.name}
             onChange={(event) => updateExerciseName(exercise.id, event.target.value)}
@@ -167,11 +167,11 @@ export function CompletedWorkoutResultsEditor({ session }: CompletedWorkoutResul
             {exercise.sets.map((set) => {
               const status = setStatus[set.id];
               return (
-                <div key={set.id} className="rounded-md border border-[#1C2622] bg-[#0B1210] p-3">
+                <div key={set.id} className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#D4C2A1]">Set {set.orderIndex + 1}</p>
-                      <p className="text-sm text-[#9FB3AA]">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[var(--accent-secondary)]">Set {set.orderIndex + 1}</p>
+                      <p className="text-sm text-[var(--secondary-text)]">
                         Target: {set.targetReps ?? "Not set"} reps {set.targetWeight ? `@ ${set.targetWeight}` : ""}
                       </p>
                     </div>
@@ -246,10 +246,10 @@ export function CompletedWorkoutResultsEditor({ session }: CompletedWorkoutResul
                       </>
                     ) : status === "passed" ? (
                       <>
-                        <div className="rounded-md border border-[#1C2622] bg-[#121A17] px-3 py-2 text-sm text-[#E6F1EC]">
+                        <div className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] px-3 py-2 text-sm text-[var(--primary-text)]">
                           {set.targetReps ?? "No target"} reps
                         </div>
-                        <div className="rounded-md border border-[#1C2622] bg-[#121A17] px-3 py-2 text-sm text-[#E6F1EC]">
+                        <div className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] px-3 py-2 text-sm text-[var(--primary-text)]">
                           {set.targetWeight ?? "No target"} lb
                         </div>
                       </>
@@ -268,7 +268,7 @@ export function CompletedWorkoutResultsEditor({ session }: CompletedWorkoutResul
         </section>
       ))}
 
-      <label className="grid gap-1 text-sm font-medium text-[#9FB3AA] rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+      <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         Notes
         <textarea name="notes" className="field min-h-24" defaultValue={session.activity?.notes ?? session.notes ?? ""} />
       </label>

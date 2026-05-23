@@ -104,7 +104,7 @@ export function ExerciseNameCombobox({
         <div
           id={listId}
           role="listbox"
-          className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-md border border-[#1C2622] bg-[#121A17] shadow-lg"
+          className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] shadow-lg"
         >
           {matches.map((exerciseName, index) => (
             <button
@@ -118,8 +118,8 @@ export function ExerciseNameCombobox({
               onClick={() => {
                 selectMatch(index);
               }}
-              className={`block w-full px-3 py-2 text-left text-sm font-semibold text-[#E6F1EC] focus:outline-none ${
-                activeIndex === index ? "bg-[#1F7A63]" : "hover:bg-[#1F7A63] focus:bg-[#1F7A63]"
+              className={`block w-full px-3 py-2 text-left text-sm font-semibold text-[var(--primary-text)] focus:outline-none ${
+                activeIndex === index ? "bg-[var(--accent)]" : "hover:bg-[var(--accent)] focus:bg-[var(--accent)]"
               }`}
             >
               {exerciseName}

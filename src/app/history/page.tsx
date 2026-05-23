@@ -75,13 +75,13 @@ export default async function HistoryPage() {
             <option value="CUSTOM">Custom</option>
           </select>
           <input className="field" placeholder="Date range" />
-          <div className="rounded-md border border-[#1C2622] bg-[#121A17] px-3 py-2 text-sm text-[#9FB3AA]">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] px-3 py-2 text-sm text-[var(--secondary-text)]">
             {compactNumber(distance)} total distance
           </div>
         </div>
       </section>
 
-      <details className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4" open>
+      <details className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4" open>
         <summary className="cursor-pointer list-none">
           <SectionHeader title="Active workouts" count={activeItems.length} helper="Pending and in-progress activities ready to start or resume." />
         </summary>
@@ -94,14 +94,14 @@ export default async function HistoryPage() {
             ),
           )}
           {activeItems.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#1C2622] p-8 text-center text-sm text-[#9FB3AA]">
+            <div className="rounded-lg border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--secondary-text)]">
               No active or saved activities.
             </div>
           ) : null}
         </div>
       </details>
 
-      <details className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4" open>
+      <details className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4" open>
         <summary className="cursor-pointer list-none">
           <SectionHeader title="History" count={historyItems.length} helper="Completed workouts and activity results." />
         </summary>
@@ -114,7 +114,7 @@ export default async function HistoryPage() {
             ),
           )}
           {historyItems.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#1C2622] p-8 text-center text-sm text-[#9FB3AA]">
+            <div className="rounded-lg border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--secondary-text)]">
               Nothing completed yet.
             </div>
           ) : null}
@@ -128,10 +128,10 @@ function SectionHeader({ title, count, helper }: { title: string; count: number;
   return (
     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 className="text-xl font-bold text-[#E6F1EC]">{title}</h2>
-        <p className="text-sm text-[#9FB3AA]">{helper}</p>
+        <h2 className="text-xl font-bold text-[var(--primary-text)]">{title}</h2>
+        <p className="text-sm text-[var(--secondary-text)]">{helper}</p>
       </div>
-      <span className="rounded-md border border-[#1C2622] bg-[#121A17] px-3 py-1 text-sm font-bold text-[#D4C2A1]">
+      <span className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] px-3 py-1 text-sm font-bold text-[var(--accent-secondary)]">
         {count}
       </span>
     </div>

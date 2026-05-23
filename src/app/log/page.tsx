@@ -54,9 +54,9 @@ export default async function LogActivityPage({
       </header>
 
       {saved === "1" ? (
-        <div className="rounded-xl border border-[#1F7A63] bg-[#0B1210] p-4">
-          <p className="font-bold text-[#E6F1EC]">Saved for later</p>
-          <p className="mt-1 text-sm text-[#9FB3AA]">Your plan is pending and ready below.</p>
+        <div className="rounded-xl border border-[var(--accent)] bg-[var(--surface)] p-4">
+          <p className="font-bold text-[var(--primary-text)]">Saved for later</p>
+          <p className="mt-1 text-sm text-[var(--secondary-text)]">Your plan is pending and ready below.</p>
         </div>
       ) : null}
 

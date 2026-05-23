@@ -127,7 +127,7 @@ export function LogActivityForm({
               Action
             </button>
             {isActionOpen ? (
-              <div className="absolute right-0 z-30 mt-2 w-56 rounded-lg border border-[#1C2622] bg-[#0B1210] p-2 shadow-xl">
+              <div className="absolute right-0 z-30 mt-2 w-56 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 shadow-xl">
                 {[
                   ["startOver", "Start over"],
                   ["applyTemplate", "Apply template"],
@@ -137,7 +137,7 @@ export function LogActivityForm({
                   <button
                     key={type}
                     type="button"
-                    className="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-[#E6F1EC] hover:bg-[#121A17]"
+                    className="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-[var(--primary-text)] hover:bg-[var(--elevated-surface)]"
                     onClick={() => {
                       liftingLogRef.current?.runAction(type as LiftingActionType);
                       setIsActionOpen(false);
@@ -209,8 +209,8 @@ function StandardLog({ activityType }: { activityType: ActivityTypeOption }) {
               <option value="Max effort">Max effort</option>
             </select>
           </div>
-          <details className="rounded-lg border border-[#1C2622] bg-[#121A17] p-3">
-            <summary className="cursor-pointer text-sm font-bold text-[#D4C2A1]">Add more details</summary>
+          <details className="rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
+            <summary className="cursor-pointer text-sm font-bold text-[var(--accent-secondary)]">Add more details</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <input name="sportOpponent" className="field" placeholder="Opponent" />
               <input name="sportLocation" className="field" placeholder="Location" />
@@ -458,12 +458,12 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
       >
         <input ref={payloadRef} type="hidden" name="workout" />
 
-        <section className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="mb-3">
-            <p className="text-sm font-bold uppercase tracking-wide text-[#D4C2A1]">Workout plan</p>
+            <p className="text-sm font-bold uppercase tracking-wide text-[var(--accent-secondary)]">Workout plan</p>
           </div>
           <div className="grid gap-3">
-            <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
               Workout name
               <input
                 value={name}
@@ -474,7 +474,7 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
             </label>
             <div className="grid gap-3 sm:grid-cols-3">
               <DateTimePicker value={occurredAt} onChange={setOccurredAt} label="Date & Time" required />
-              <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+              <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
                 Duration
                 <input
                   value={durationMinutes}
@@ -484,7 +484,7 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
                   placeholder="12 or 12:30"
                 />
               </label>
-              <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+              <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
                 Calories optional
                 <input
                   value={calories}
@@ -502,16 +502,16 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
           {exercises.map((exercise, exerciseIndex) => (
             <section
               key={exerciseIndex}
-              className={`rounded-xl border border-[#1C2622] bg-[#0B1210] p-4 ${
+              className={`rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 ${
                 expandedExerciseIndex === exerciseIndex ? "md:col-span-2 xl:col-span-3" : ""
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <button type="button" className="min-h-12 flex-1 text-left" onClick={() => toggleExercise(exerciseIndex)}>
-                  <span className="block text-base font-bold text-[#E6F1EC]">
+                  <span className="block text-base font-bold text-[var(--primary-text)]">
                     {exercise.name.trim() || `Exercise ${exerciseIndex + 1}`}
                   </span>
-                  <span className="mt-1 block text-sm text-[#9FB3AA]">
+                  <span className="mt-1 block text-sm text-[var(--secondary-text)]">
                     {exercise.sets.length} planned sets
                     {exercise.targetMuscleGroup ? ` - ${exercise.targetMuscleGroup}` : ""}
                   </span>
@@ -546,7 +546,7 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
                     </label>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                    <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
                       Planned sets
                       <input
                         value={exercise.sets.length || ""}
@@ -556,7 +556,7 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
                         inputMode="numeric"
                       />
                     </label>
-                    <label className="grid gap-1 text-sm font-medium text-[#9FB3AA]">
+                    <label className="grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
                       Planned reps
                       <input
                         value={exercise.plannedReps}
@@ -569,9 +569,9 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
                   </div>
                   <div className="space-y-2">
                     {exercise.sets.map((set, setIndex) => (
-                      <div key={setIndex} className="rounded-md border border-[#1C2622] bg-[#121A17] p-3">
+                      <div key={setIndex} className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
                         <div className="mb-2 flex items-center justify-between gap-2">
-                          <p className="text-sm font-bold text-[#D4C2A1]">Set {setIndex + 1}</p>
+                          <p className="text-sm font-bold text-[var(--accent-secondary)]">Set {setIndex + 1}</p>
                           <button
                             type="button"
                             title="Remove set"
@@ -590,9 +590,9 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
                           </button>
                         </div>
                         <div className="grid gap-2 sm:grid-cols-[110px_1fr]">
-                          <div className="rounded-md border border-[#1C2622] bg-[#0B1210] px-3 py-2">
-                            <p className="text-[11px] font-bold uppercase text-[#5F6F68]">Expected</p>
-                            <p className="text-sm font-bold text-[#E6F1EC]">{set.targetReps || "Not set"} reps</p>
+                          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+                            <p className="text-[11px] font-bold uppercase text-[var(--muted-text)]">Expected</p>
+                            <p className="text-sm font-bold text-[var(--primary-text)]">{set.targetReps || "Not set"} reps</p>
                           </div>
                           <input
                             value={set.targetWeight}
@@ -674,11 +674,11 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
 
         {isTemplateModalOpen ? (
           <div className="fixed inset-0 z-50 grid place-items-end bg-black/60 p-3 sm:place-items-center">
-            <div className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
+            <div className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-[#E6F1EC]">Apply template</h2>
-                  <p className="mt-1 text-sm text-[#9FB3AA]">Choose a lifting template to fill this draft.</p>
+                  <h2 className="text-lg font-bold text-[var(--primary-text)]">Apply template</h2>
+                  <p className="mt-1 text-sm text-[var(--secondary-text)]">Choose a lifting template to fill this draft.</p>
                 </div>
                 <button type="button" className="secondary-button" onClick={() => setIsTemplateModalOpen(false)}>
                   Cancel
@@ -690,16 +690,16 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
                     key={template.id}
                     type="button"
                     onClick={() => applyTemplate(template)}
-                    className="rounded-lg border border-[#1C2622] bg-[#121A17] p-3 text-left hover:border-[#1F7A63]"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--elevated-surface)] p-3 text-left hover:border-[var(--accent)]"
                   >
-                    <span className="block font-semibold text-[#E6F1EC]">{template.name}</span>
-                    <span className="mt-1 block text-sm text-[#9FB3AA]">
+                    <span className="block font-semibold text-[var(--primary-text)]">{template.name}</span>
+                    <span className="mt-1 block text-sm text-[var(--secondary-text)]">
                       {template.exercises.length} exercises
                       {template.notes ? ` - ${template.notes}` : ""}
                     </span>
                   </button>
                 ))}
-                {templates.length === 0 ? <p className="text-sm text-[#9FB3AA]">No templates yet.</p> : null}
+                {templates.length === 0 ? <p className="text-sm text-[var(--secondary-text)]">No templates yet.</p> : null}
               </div>
             </div>
           </div>
@@ -707,10 +707,10 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
 
         {isSaveAsOpen ? (
           <div className="fixed inset-0 z-50 grid place-items-end bg-black/60 p-3 sm:place-items-center">
-            <div className="w-full max-w-md rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
-              <h2 className="text-lg font-bold text-[#E6F1EC]">Save As</h2>
-              <p className="mt-1 text-sm text-[#9FB3AA]">Name this pending workout before saving it for later.</p>
-              <label className="mt-4 grid gap-1 text-sm font-medium text-[#9FB3AA]">
+            <div className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <h2 className="text-lg font-bold text-[var(--primary-text)]">Save As</h2>
+              <p className="mt-1 text-sm text-[var(--secondary-text)]">Name this pending workout before saving it for later.</p>
+              <label className="mt-4 grid gap-1 text-sm font-medium text-[var(--secondary-text)]">
                 Workout name
                 <input
                   value={saveAsName}
@@ -761,9 +761,9 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
           </summary>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {savedWorkouts.map((workout) => (
-              <div key={workout.id} className="rounded-md border border-[#1C2622] bg-[#121A17] p-3">
-                <p className="font-semibold text-[#E6F1EC]">{workout.name}</p>
-                <p className="mt-1 text-sm text-[#9FB3AA]">
+              <div key={workout.id} className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
+                <p className="font-semibold text-[var(--primary-text)]">{workout.name}</p>
+                <p className="mt-1 text-sm text-[var(--secondary-text)]">
                   {workout.exercises.length} exercises planned - {workout.status === "IN_PROGRESS" ? "In progress" : "Pending"}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -777,9 +777,9 @@ const LiftingLog = forwardRef<LiftingLogHandle, {
               </div>
             ))}
             {savedActivities.map((activity) => (
-              <div key={activity.id} className="rounded-md border border-[#1C2622] bg-[#121A17] p-3">
-                <p className="font-semibold text-[#E6F1EC]">{activity.name || activity.activityType.name}</p>
-                <p className="mt-1 text-sm text-[#9FB3AA]">
+              <div key={activity.id} className="rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] p-3">
+                <p className="font-semibold text-[var(--primary-text)]">{activity.name || activity.activityType.name}</p>
+                <p className="mt-1 text-sm text-[var(--secondary-text)]">
                   {activity.activityType.name} - {activity.activityType.category} - Pending
                 </p>
                 <Link href={`/activities/${activity.id}`} className="primary-button mt-3">

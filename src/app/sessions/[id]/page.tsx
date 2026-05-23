@@ -46,8 +46,8 @@ export default async function SessionPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-3xl font-bold text-[#E6F1EC]">{session.name}</h1>
-        <p className="mt-1 text-sm text-[#9FB3AA]">
+        <h1 className="text-3xl font-bold text-[var(--primary-text)]">{session.name}</h1>
+        <p className="mt-1 text-sm text-[var(--secondary-text)]">
           {session.status === "PLANNED" || session.status === "NOT_STARTED" ? "Saved" : "Started"} {formatDateTime(session.startedAt)}
         </p>
       </header>
@@ -85,13 +85,13 @@ export default async function SessionPage({
             </div>
           </div>
           {session.exercises.map((exercise) => (
-            <section key={exercise.id} className="rounded-xl border border-[#1C2622] bg-[#0B1210] p-4">
-              <h2 className="text-lg font-semibold text-[#E6F1EC]">{exercise.name}</h2>
+            <section key={exercise.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <h2 className="text-lg font-semibold text-[var(--primary-text)]">{exercise.name}</h2>
               <div className="mt-3 space-y-2">
                 {exercise.sets.map((set) => (
                   <div
                     key={set.id}
-                    className="grid grid-cols-2 gap-2 rounded-md border border-[#1C2622] bg-[#121A17] p-3 text-sm sm:grid-cols-5"
+                    className="grid grid-cols-2 gap-2 rounded-md border border-[var(--border)] bg-[var(--elevated-surface)] p-3 text-sm sm:grid-cols-5"
                   >
                     <ResultCell label="Set" value={`Set ${set.orderIndex + 1}`} />
                     <ResultCell label="Logged" value={set.quantity > 1 ? `${set.quantity} sets` : "1 set"} />
@@ -136,9 +136,9 @@ export default async function SessionPage({
       ) : (
         <>
           {saved === "1" ? (
-            <div className="rounded-xl border border-[#1F7A63] bg-[#0B1210] p-4">
-              <p className="text-lg font-bold text-[#E6F1EC]">Workout saved</p>
-              <p className="mt-1 text-sm text-[#9FB3AA]">Your in-progress workout is saved. Continue home?</p>
+            <div className="rounded-xl border border-[var(--accent)] bg-[var(--surface)] p-4">
+              <p className="text-lg font-bold text-[var(--primary-text)]">Workout saved</p>
+              <p className="mt-1 text-sm text-[var(--secondary-text)]">Your in-progress workout is saved. Continue home?</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link href="/" className="primary-button">
                   Continue home
@@ -168,8 +168,8 @@ function BannerStat({ label, value }: { label: string; value: string }) {
 function ResultCell({ label, value }: { label: string; value: string }) {
   return (
     <p>
-      <span className="block text-xs text-[#9FB3AA]">{label}</span>
-      <span className="font-semibold text-[#E6F1EC]">{value}</span>
+      <span className="block text-xs text-[var(--secondary-text)]">{label}</span>
+      <span className="font-semibold text-[var(--primary-text)]">{value}</span>
     </p>
   );
 }
